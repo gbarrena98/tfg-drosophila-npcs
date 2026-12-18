@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Prueba de uso · Drosophila Navigation Lab</title>
+<style>
+:root{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#132e39;background:#f3f6f6;--ink:#122e39;--a:#096960;--border:#c6d5d5;--pale:#e3f4ef}
+*{box-sizing:border-box}body{margin:0}main,header>div{max-width:1140px;padding:0 28px;margin:auto}header{background:var(--ink);color:white;padding:25px 0}header>div,nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(22px,3vw,31px);line-height:1.18;margin:5px 0;font-weight:650;letter-spacing:-.02em}h2{font-size:22px;margin:0 0 10px;letter-spacing:-.02em}h3{font-size:16px;margin:14px 0 6px}p{margin:5px 0 12px}.brand{color:#8de0cc;font-size:13px;font-weight:700;letter-spacing:.07em}.pill{padding:7px 14px;border:1px solid #719298;border-radius:25px;font-size:14px}
+nav{padding:19px 0;justify-content:start}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #b9cbcc;border-radius:7px;padding:9px 12px;background:white}button{font-weight:600;cursor:pointer}button:hover{border-color:var(--a);background:#ecf8f4}button.primary,button[aria-pressed=true]{background:var(--a);color:white;border-color:var(--a)}:focus-visible{outline:3px solid #cb8208;outline-offset:3px}textarea{width:100%;display:block;resize:vertical;min-height:73px}select{max-width:100%}.right{margin-left:auto}.muted,small{font-size:14px;color:#455f68}
+.card,details{border:1px solid var(--border);border-radius:12px;background:white;padding:20px 24px;margin-bottom:15px}summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:10px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}ol{margin:6px 0;padding-left:20px}li{padding-bottom:5px}
+.grid{display:grid;grid-template-columns:252px 1fr;gap:20px;align-items:start}.side{padding:12px}.side button{text-align:left;display:block;width:100%;margin:6px 0;font-size:15px;background:#fff;border:1px solid transparent}.side button.active{border-color:#3c857d;background:var(--pale);color:#11594f}.side button small{display:block;font-weight:400;font-size:13px}.kicker{text-transform:uppercase;color:#087062;font-size:13px;letter-spacing:.05em;font-weight:700}.prompt{padding:13px 16px;border-left:4px solid var(--a);background:#edf7f5;font-size:18px;line-height:1.42;margin:9px 0 14px}
+.choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.choice button{font-size:14px}.answer{background:#f6f9f9;padding:11px 15px;border-radius:8px;margin:10px 0}.answer p{font-size:15px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{font-weight:600;font-size:15px}label strong{font-weight:650;display:block;margin-bottom:6px}
+#info{font-size:14px;min-height:28px;color:var(--a);font-weight:600}.bar{height:6px;background:#d9e3e3;border-radius:4px;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#058479}.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 25px}.foot button{font-size:14px}button.danger{color:#8e3833}#tablebox{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}th,td{padding:9px 10px;border-bottom:1px solid #d5e2e2}td:first-child,th:first-child{text-align:left}th{font-size:14px;background:#edf3f3}
+aside{padding:1px 6px}input[type=checkbox]{accent-color:#06685e;width:17px;height:17px;vertical-align:middle}#status{font-size:14px}.hidden,[hidden]{display:none!important}.empty{color:#84520b}button:disabled{opacity:.4;cursor:default}#printarea{display:none}
+@media(max-width:780px){main,header>div{padding:0 12px}.grid,.intro,.cols{grid-template-columns:1fr}.grid{gap:0}.card,details{padding:13px}.side{display:flex;gap:4px;flex-wrap:wrap}.side button{width:auto;padding:6px;font-size:13px}.side button small{display:none}.side aside{width:100%}.right{margin:0}.prompt{font-size:16px}.foot{gap:6px}.foot button{flex:auto}nav{gap:5px}nav button{font-size:14px}}
+@media print{body{background:white;font:11pt/1.35 Arial}header{padding:0 0 6px;background:white;color:black}header>div,main{max-width:unset;padding:0}.brand{color:#36535d}header h1{font-size:16pt}.grid,nav,details,.foot,#info,#status,#totals,#qual{display:none!important}#printarea{display:block}#printarea article{break-inside:avoid;border-top:1px solid #abc;padding:5pt 0}#printarea h2{font-size:14pt;margin-top:6pt}#printarea h3{margin:0}#printarea p{margin:3pt 0;white-space:pre-line;overflow-wrap:anywhere}#printarea section+section{break-before:page}}
+</style></head><body>
+<header><div><div><div class="brand">DROSOPHILA NAVIGATION LAB &nbsp; / &nbsp; PEC4</div><h1>Prueba de uso del juego</h1></div><div class="pill">Windows &nbsp;·&nbsp; 1.0.0-rc.1</div></div></header>
+<main>
+<nav aria-label="Secciones"><button id="session" aria-pressed="true">Sesión</button><button id="stats" aria-pressed="false">Resumen del grupo</button><button class="right" id="backup">Guardar copia JSON</button><button id="reload">Abrir copia</button><input hidden id="loadfile" type="file" accept=".json,application/json"></nav>
+<details id="guide" open><summary>Guía para quien observa · 12 a 15 minutos por persona</summary>
+<div class="intro"><div><h3>Antes de empezar</h3><p>Invita a entre tres y cinco personas que desconozcan el proyecto. Cada una utiliza el mismo ZIP y comienza con el juego cerrado. Conserva esta ficha fuera de su vista. Lee solo los textos señalados como consigna.</p>
+<p>«Vamos a probar si el juego se explica bien. Puedes dejarlo cuando quieras. Solo anotaré qué ocurre, sin tu nombre, imágenes ni audio. ¿Te parece bien participar?»</p></div>
+<div><h3>Durante la sesión</h3><ol><li>Deja que lo intente. Si pide ayuda o se bloquea, anota el problema antes de dar la pista. Puedes dejar que use las instrucciones del juego.</li><li>Marca el resultado y anota una acción o una explicación concreta. Distingue lo observado de una posible mejora.</li><li>Si no se hace una tarea, marca «Sin probar». Cierra preguntando «¿Qué parte te costó entender y qué cambiarías?».</li></ol></div></div>
+<p class="muted">Esta ficha se utiliza sin conexión. No recojas datos si la persona no acepta participar. Solo el navegador local puede conservar un borrador. Guarda una copia JSON después de cada sesión. El CSV se puede abrir en Excel y no incluye nombres. Si alguien se retira, usa «Borrar esta sesión» y elimina sus datos de las copias anteriores.</p></details>
+<div id="entry"><div class="card row"><label>Participante &nbsp; <select id="person"></select></label>
+<label id="qual"><input type="checkbox" id="ok"> Aceptó participar y no conocía el proyecto</label><span id="progress"></span></div>
+<div class="grid"><div class="card side" id="steps"></div><div class="card" id="card">
+<div class="kicker" id="which"></div><h2 id="name"></h2><div class="kicker">Consigna para leer</div><p class="prompt" id="prompt"></p>
+<details class="answer"><summary>Qué observar y cuándo ofrecer la pista</summary><p id="criterion"></p><strong>Pista si se bloquea</strong><p id="cue"></p></details>
+<h3>Resultado observado</h3><div id="choices" class="choice"></div>
+<label><strong>Qué hizo o explicó la persona</strong><textarea id="observed" maxlength="900" placeholder="Anota hechos concretos. Evita nombres y otros datos identificativos."></textarea></label>
+<div class="cols"><label><strong>Ayuda prestada o duda</strong><textarea id="help" maxlength="600" placeholder="Si recibió ayuda, apunta cuál."></textarea></label><label><strong>Posible cambio en el juego</strong><textarea id="idea" maxlength="600" placeholder="Interpretación de quien observa"></textarea></label></div>
+<div class="foot" style="margin-bottom:0"><button id="prev">Anterior</button><button id="next" class="right primary">Siguiente tarea</button></div></div></div>
+<div class="card"><label><strong>Comentario final de la persona sobre el juego</strong><textarea id="comment" maxlength="700"></textarea></label><div class="row" style="margin-top:9px"><button class="danger" id="clear">Borrar esta sesión</button><button id="new">Siguiente participante</button></div></div></div>
+<section class="card" id="totals" hidden><h2>Resultados por tarea</h2><p id="introTotal"></p><div id="tablebox"></div><p id="warnings" class="empty"></p><p class="muted">Se cuentan las observaciones de quienes cumplen la condición de participación. La columna «Intentos» agrupa las tareas resueltas con o sin ayuda y las que no se resolvieron. Las tareas omitidas o pendientes quedan fuera de ese total. Los resultados describen a este grupo.</p></section>
+<div id="status"></div><div class="foot"><button id="csv" class="primary">Exportar CSV</button><button id="print">Imprimir fichas</button><span class="muted">Los datos se quedan en este dispositivo.</span></div><p id="info" role="status" aria-live="polite"></p>
+<div id="printarea"></div>
+</main>
+<script>
+'use strict';
+const V='1.0.0-rc.1', key='DNL-observaciones-v1-'+V, $=id=>document.getElementById(id);
+const tasks=[
+['Primera carrera','Abre el juego y haz que los dos personajes compitan en la pista A. Antes de salir, elige quién crees que llegará primero o si empatarán. Cuando termine, explícame el resultado.','Extrae el ZIP, abre el ejecutable, distingue los dos NPC, hace un pronóstico y compara los tiempos. Puede acudir a la ayuda del propio juego.','Extrae toda la carpeta y busca la tarjeta de espacio abierto.'],
+['Giro de salida','En la pista A, prueba a salir de espaldas a la meta. Repite con una diferencia de un grado. ¿Qué ha cambiado?','Compara −135° y −134°. Reconoce que, en la salida exactamente opuesta, PFL3 apenas inicia el giro. Es suficiente describir lo que ocurre. No se le exige que conozca el modelo.','En la preparación de A revisa las opciones de rumbo. Puedes acelerar a 4×.'],
+['Recorridos en B','Haz una carrera en el zigzag B saliendo de lado. Enséñame cómo averiguarías si los dos personajes han seguido el mismo camino.','Usa el reto con salida de +90°. Compara las líneas o la separación máxima. Si solo lee las llegadas y se bloquea, ofrece la pista y anota la ayuda.','En la parte derecha busca cómo mostrar un solo recorrido cada vez.'],
+['Relevo de balizas','Prueba el relevo C tal como viene de inicio. ¿Qué tiene que pasar para que se active la siguiente baliza?','En el reto de tres balizas identifica los dos requisitos, cumplir el tiempo mínimo y que ambos personajes hayan tocado el círculo anterior. Pedir una aclaración neutra de lo que acaba de decir no cuenta como pista.','Mira el reloj y cuántos personajes han tocado la baliza.'],
+['Precisión en FC-13','Abre el caso FC-13 del estudio. Haz una carrera y averigua si los dos consiguieron mantener el error por debajo de 5° durante medio segundo. ¿Qué te dice el marcador de llegada?','Usa el selector de 5° de «Casos del estudio». Identifica el empate a 12,32 s y la confirmación de PFL3 a los 12,12 s. El proporcional termina sin completar la ventana. Distinguir empate de precisión basta, sin memorizar los tiempos.','Vuelve al menú y entra en Casos del estudio. Prueba los tres botones de ángulo en el panel de resultados.']
+];
+const labels=['Pendiente','Sin ayuda','Con ayuda','No resuelta','Sin probar'];
+const blank=()=>({ok:false,comment:'',answers:tasks.map(()=>({state:0,observed:'',help:'',idea:''}))});
+const empty=()=>({version:V,records:Array.from({length:5},blank)});
+let data=empty(),i=0,t=0,canSave=true;
+function parse(raw){
+ const x=JSON.parse(raw);
+ if(x.version!==V||!Array.isArray(x.records)||x.records.length!==5)throw Error('Otra versión o número de fichas.');
+ const valid=(v,n)=>typeof v==='string'&&v.length<=n;
+ const records=x.records.map(r=>{
+ if(!valid(r.comment,700)||typeof r.ok!=='boolean'||!Array.isArray(r.answers)||r.answers.length!==5)throw Error('Ficha incorrecta.');
+ return {ok:r.ok,comment:r.comment,answers:r.answers.map(a=>{
+ if(!Number.isInteger(a.state)||a.state<0||a.state>4||!valid(a.observed,900)||!valid(a.help,600)||!valid(a.idea,600))throw Error('Respuesta incorrecta.');
+ return {state:a.state,observed:a.observed,help:a.help,idea:a.idea}})}});
+ return {version:V,records};
+}
+try{let raw=localStorage.getItem(key);if(raw)data=parse(raw)}catch{canSave=false}
+function info(x){$('info').textContent=x}
+function save(){
+ if(canSave){try{localStorage.setItem(key,JSON.stringify(data))}catch{canSave=false}}
+ statusText()
+}
+function statusText(){$('status').textContent=canSave?'Borrador local. Descarga la copia JSON antes de cambiar de navegador o dispositivo.':'El navegador no permite guardar el borrador. Usa «Guardar copia JSON» antes de cerrar la ficha.'}
+const pid=p=>'P0'+(p+1),add=(tag,x,parent)=>{const el=document.createElement(tag);el.textContent=x;parent.appendChild(el);return el};
+function complete(r){return r.answers.filter(a=>a.state>0).length}
+function draw(){
+ const p=data.records[i],a=p.answers[t];
+ $('person').value=i;$('ok').checked=p.ok;$('comment').value=p.comment;
+ $('progress').textContent=complete(p)+' de 5 registradas';
+ const steps=$('steps');steps.replaceChildren();const aside=add('aside','Tareas de '+pid(i),steps);
+ add('div','',add('div','',aside)).style.width=(complete(p)*20)+'%';aside.lastChild.className='bar';
+ p.answers.forEach((ans,k)=>{let b=add('button',(k+1)+'. '+tasks[k][0],steps);if(k===t)b.className='active';b.onclick=()=>{t=k;draw()};add('small',labels[ans.state],b)});
+ $('which').textContent=pid(i)+'  /  TAREA '+(t+1)+' DE 5';
+ ['name','prompt','criterion','cue'].forEach((e,k)=>$(e).textContent=tasks[t][k]);
+ let list=$('choices');list.replaceChildren();
+ [1,2,3,4,0].forEach(k=>{let b=add('button',labels[k],list);b.setAttribute('aria-pressed',k===a.state);b.onclick=()=>{a.state=k;save();draw()}});
+ ['observed','help','idea'].forEach(f=>{$(f).value=a[f];$(f).oninput=()=>{a[f]=$(f).value;save()}});
+ $('prev').disabled=t===0;$('next').textContent=t===4?'Ver resumen':'Siguiente tarea';$('new').disabled=i===4;
+}
+function summary(){
+ let rs=data.records.filter(r=>r.ok),noted=data.records.filter(r=>!r.ok&&(complete(r)>0||r.comment||r.answers.some(a=>a.observed||a.idea||a.help)));
+ $('introTotal').textContent=rs.length+' participantes incluidos. '+rs.filter(p=>complete(p)===5).length+' fichas con las cinco tareas registradas.';
+ let box=$('tablebox');box.replaceChildren();let tab=add('table','',box),head=add('tr','',add('thead','',tab));
+ ['Tarea','Intentos',...labels.slice(1),'Pendiente'].forEach(x=>add('th',x,head));
+ let body=add('tbody','',tab);
+ tasks.forEach((task,k)=>{const count=labels.map((_,j)=>rs.filter(p=>p.answers[k].state===j).length);
+ let row=add('tr','',body);[task[0],count[1]+count[2]+count[3],count[1],count[2],count[3],count[4],count[0]].forEach(x=>add('td',x,row))});
+ let warn=[];
+ if(!rs.length)warn.push('No hay observaciones incluidas todavía.');
+ if(noted.length)warn.push('Hay '+noted.length+' fichas con notas excluidas por no marcar la casilla de participación.');
+ data.records.forEach((r,j)=>{if(!r.ok)return;
+ const missing=r.answers.flatMap((a,k)=>a.state>=1&&a.state<=3&&(!a.observed.trim()||(a.state===2&&!a.help.trim()))?[k+1]:[]);
+ if(missing.length)warn.push(pid(j)+' · Faltan hechos o la ayuda en las tareas '+missing.join(', ')+'.')});
+ $('warnings').textContent=warn.join(' ');
+}
+function show(stats){$('totals').hidden=!stats;$('entry').hidden=stats;$('session').setAttribute('aria-pressed',!stats);$('stats').setAttribute('aria-pressed',stats);if(stats){$('guide').open=false;summary()}else draw()}
+data.records.forEach((p,j)=>{add('option',pid(j),$('person')).value=j});
+$('session').onclick=()=>show(false);$('stats').onclick=()=>show(true);
+$('person').onchange=e=>{i=Number(e.target.value);t=0;draw()};
+$('ok').onchange=()=>{data.records[i].ok=$('ok').checked;save()};
+$('comment').oninput=()=>{data.records[i].comment=$('comment').value;save()};
+$('new').onclick=()=>{if(i<4){i++;t=0;draw();$('person').focus()}};
+$('prev').onclick=()=>{if(t)t--;draw()};$('next').onclick=()=>{if(t<4){t++;draw()}else show(true)};
+$('clear').onclick=()=>{if(confirm('¿Borrar todos los datos de '+pid(i)+' de este navegador?')){data.records[i]=blank();t=0;save();draw()}};
+function download(text,ext,type){
+ const u=URL.createObjectURL(new Blob([text],{type}));let a=document.createElement('a');a.href=u;a.download='PEC4_uso_'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+}
+$('backup').onclick=()=>{download(JSON.stringify(data,null,2),'json','application/json');info('Copia JSON preparada. Incluye los borradores de las cinco fichas.')};
+$('reload').onclick=()=>$('loadfile').click();
+$('loadfile').onchange=async e=>{
+ try{const file=e.target.files[0];if(!file)return;if(file.size>250000)throw Error('Copia demasiado grande.');
+ let d=parse(await file.text());if(!confirm('¿Reemplazar las fichas actuales por la copia seleccionada?'))return;
+ data=d;i=t=0;save();show(false);info('Copia recuperada.')}catch(err){info('No se pudo abrir la copia. '+err.message)}finally{e.target.value=''}
+};
+function cell(s){let v=String(s).replace(/[\r\n]+/g,' ');if(/^\s*[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{let lines=[['versión','participante','tarea','objetivo','resultado','observación','ayuda o duda','posible cambio','comentario final']];
+ data.records.forEach((r,j)=>{if(r.ok)r.answers.forEach((a,k)=>lines.push([V,pid(j),k+1,tasks[k][0],labels[a.state],a.observed,a.help,a.idea,k===4?r.comment:'']))});
+ if(lines.length===1){show(true);info('Marca la condición de participación para incluir una sesión.');return}
+ download('\ufeff'+lines.map(r=>r.map(cell).join(';')).join('\r\n'),'csv','text/csv;charset=utf-8');info('CSV preparado con las sesiones incluidas, también si quedan tareas pendientes.')};
+$('print').onclick=()=>{let box=$('printarea');box.replaceChildren();let any=data.records.some(r=>r.ok);
+ data.records.forEach((r,j)=>{if(any?!r.ok:j!==i)return;let p=add('section','',box);
+ add('h2',any?pid(j)+' · Observaciones':'Ficha en blanco   ·   Código __________   ·   Aceptación y primer uso  □',p);
+ add('p','Resultado por tarea · Sin ayuda / Con ayuda / No resuelta / Sin probar',p);
+ tasks.forEach((task,k)=>{let a=any?r.answers[k]:blank().answers[k],o=add('article','',p);
+ add('h3',(k+1)+'. '+task[0]+'    '+(any?labels[a.state]:'_________________'),o);
+ add('p',task[1],o);add('p','Observación   '+(a.observed||'_________________________________________________'),o);
+ add('p','Ayuda o duda   '+(a.help||'________________________________________________'),o);
+ if(a.idea)add('p','Posible cambio   '+a.idea,o)});
+ add('p','Comentario final   '+(any?r.comment:'______________________________________________'),p)});window.print()};
+statusText();draw();
+</script></body></html>

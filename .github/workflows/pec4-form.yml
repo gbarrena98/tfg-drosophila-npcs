@@ -1,0 +1,29 @@
+name: PEC4 - Ficha de observación
+on:
+  push:
+    branches: [pec4/bloques-3-4]
+    paths:
+      - '.github/workflows/pec4-form.yml'
+      - 'Tools/test_observation_form.py'
+      - 'Docs/PEC4_Prueba_de_usuarios.html'
+permissions:
+  contents: read
+jobs:
+  form:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet playwright==1.56.0
+      - name: Comprobar la ficha con datos ficticios
+        run: python3 Tools/test_observation_form.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PEC4-Ficha-vacia
+          path: |
+            Builds/Form/form.png
+            Builds/Form/print.pdf
+          retention-days: 3
