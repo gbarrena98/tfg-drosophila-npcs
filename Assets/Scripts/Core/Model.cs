@@ -108,7 +108,9 @@ namespace NpcLab.Core
             settings.Validate();
             if (scenario < 0 || scenario > 2 || !Angles.Finite(initialHeading)) throw new ArgumentException("Invalid scenario or heading.");
             double half = settings.arenaSize / 2 - settings.agentRadius;
-            Vec2[] anchors = HasThirdGoal ? new[] { start, goal, secondGoal, thirdGoal } : new[] { start, goal, secondGoal };
+            // A and B have no second goal. Its default (0,0) is not a reserved point.
+            Vec2[] anchors = scenario != (int)ScenarioKind.MovingGoal ? new[] { start, goal } :
+                HasThirdGoal ? new[] { start, goal, secondGoal, thirdGoal } : new[] { start, goal, secondGoal };
             foreach (Vec2 v in anchors)
                 if (!Angles.Finite(v.x) || !Angles.Finite(v.z) || Math.Abs(v.x) > half || Math.Abs(v.z) > half)
                     throw new ArgumentException("Position outside the arena.");

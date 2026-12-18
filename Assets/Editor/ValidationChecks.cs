@@ -255,6 +255,22 @@ namespace NpcLab.Verification
                     Close(forward[i].ActivationSeconds(2).Value,other.ActivationSeconds(2).Value);
                 }
             });
+            r.Add("only_active_goal_positions_exclude_obstacles", () => {
+                var d = new TrialDefinition { scenario = 1, start = new Vec2(0,-7), goal = new Vec2(0,7),
+                    obstacles = new[] { new CircleObstacle(0,new Vec2(0,0),1) } };
+                d.Validate();
+                foreach (int anchor in new[] {0,1,2,3})
+                {
+                    var bad = d.Copy();
+                    if (anchor==0) bad.start = new Vec2();
+                    if (anchor==1) bad.goal = new Vec2();
+                    if (anchor>=2) { bad.scenario = 2; bad.goalChangeSeconds = 10; }
+                    if (anchor==3) { bad.secondGoal = new Vec2(3,3); bad.secondChangeSeconds=16; }
+                    bool rejected=false;
+                    try { bad.Validate(); } catch (ArgumentException) { rejected=true; }
+                    Require(rejected,"An active start or goal inside a disc must be rejected.");
+                }
+            });
             return r;
         }
     }
