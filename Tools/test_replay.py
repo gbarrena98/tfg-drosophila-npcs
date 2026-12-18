@@ -26,7 +26,7 @@ def verify_archive(archive, unity):
         assert z.testzip() is None
         root='DrosophilaNavigationLab/'
         info=json.loads(z.read(root+'build_info.json'))
-        assert info['coreVersion']=='0.4.0-study' and info['appVersion'].startswith('1.0.0-rc.')
+        assert info['coreVersion']=='0.4.0-study' and info['appVersion']=='1.0.0'
         for item in ('MaimonLab_MIT_LICENSE.txt','LICENCIA.md','LEEME.txt','THIRD_PARTY_NOTICES.md',
                      'DrosophilaNavigationLab.exe','UnityPlayer.dll'):
             assert z.getinfo(root+item).file_size>0
@@ -88,6 +88,12 @@ def check(archive,unity):
         try:
             w=GameWindow(wait_for(lambda:player_window(proc.pid),'No Player window'))
             wait_for(lambda:w.primary_visible(448,730),'Menu not ready')
+            w.save('GM-menu')
+            w.click(1070,666)
+            wait_for(lambda:w.primary_visible(100,828),'Instructions did not open')
+            w.save('GM-instrucciones')
+            w.click(210,829)
+            wait_for(lambda:w.primary_visible(448,730),'Back from instructions failed')
             w.click(550,537)
             wait_for(lambda:w.primary_visible(60,674),'Case browser did not open')
             w.save('PEC4-inicio')
@@ -98,6 +104,10 @@ def check(archive,unity):
                     w.click(159,y)
                 if case=='FC-14':
                     w.click(272,380)
+                if case=='FC-13':
+                    w.click(1246,829)
+                    wait_for(lambda:w.primary_visible(1202,823),'Prediction was not selected')
+                    w.save('GM-pronostico')
                 w.click(150,674)
                 wait_for(lambda:w.primary_visible(60,577),'Run did not start')
                 w.click(130,639)
@@ -116,8 +126,23 @@ def check(archive,unity):
                 else:
                     w.save('PEC4-'+case)
                 print('PASS: GUI, role, config, trajectories and measurements for '+case,flush=True)
+            # First arrival of the repeated case is not yet known when interrupted before the change.
+            w.click(170,614)
+            wait_for(lambda:w.primary_visible(60,577),'Repeat failed')
+            w.click(150,698)
+            interrupted,_,rows=wait_for(lambda:session_matches(used,None,'replay','FC-14'),'No interrupted replay')
+            assert all(r['state']=='Aborted' and not r['arrival_s'] for r in rows.values())
+            partial=wait_for(lambda:csv_rows(interrupted/'alignment.csv') if (interrupted/'alignment.csv').exists() else [], 'Missing partial result')
+            assert len(partial)==6 and all(not r['confirmed_s'] and not r['first_arrival_s'] for r in partial)
+            wait_for(lambda:w.primary_visible(60,550),'No interrupted screen')
+            w.save('GM-interrupcion')
             w.click(164,789)
             wait_for(lambda:w.primary_visible(448,730),'Menu not restored')
+            w.save('PEC4-fin')
+            w.click(1320,40)
+            assert proc.wait(timeout=20)==0
+            w=None
+            print('PASS: instructions, prediction, interrupted replay, return to menu and normal exit.',flush=True)
         finally:
             if w: w.save('PEC4-fin')
             if proc.poll() is None:

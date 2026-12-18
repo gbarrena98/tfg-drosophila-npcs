@@ -146,7 +146,7 @@ namespace NpcLab.Runtime
             Marker(new Vector2(47,40),ControllerKind.Pfl3);
             Text("Drosophila Navigation Lab", 81, 11, 775, 41, heading);
             Text(subtitle, 82, 48, 960, 26, small);
-            Text("PEC4   /   " + LabApp.AppVersion, 1194, 32, 222, 29, caption);
+            Text("Versión " + LabApp.AppVersion, app.ScreenState==LabScreen.Title ? 1104 : 1240, 32, 164, 29, caption);
         }
 
         void ArenaPreview()
@@ -172,9 +172,10 @@ namespace NpcLab.Runtime
         void DrawTitle()
         {
             Header("Arena de navegación de NPC");
+            if (Button("Salir del juego",1257,19,156,43)) { Application.Quit(); return; }
             Text("Arena de",63,142,694,97,headline);
             Text("navegación",63,220,694,100,headline);
-            Text("Elige un circuito para comparar a los dos NPC. También puedes diseñar los obstáculos o decidir dónde y cuándo aparece cada meta.",
+            Text("Empieza en A para comparar dos personajes. En «Casos del estudio» puedes repetir las carreras de la memoria y medir el giro.",
                 68,337,641,90);
             if (Button("Taller de obstáculos",67,438,290,57)) app.EnterWorkshop();
             if (Button("Editor de metas",374,438,297,57)) app.EnterWorkshop(ScenarioKind.MovingGoal);
@@ -190,7 +191,7 @@ namespace NpcLab.Runtime
                 app.EnterGuide();
             if (CircuitCard(510,"B  ·  Zigzag de obstáculos","Seis obstáculos, una bandera. Compara por qué lado pasa cada NPC."))
                 app.EnterGuide(ScenarioKind.Obstacles);
-            if (CircuitCard(954,"C  ·  Relevo de balizas","Sigue a los dos NPC por tres balizas. El relevo exige tiempo y la llegada de ambos."))
+            if (CircuitCard(954,"C  ·  Relevo de balizas","Sigue a los dos NPC por tres balizas. Cada relevo exige un tiempo mínimo y dos llegadas."))
                 app.EnterGuide(ScenarioKind.MovingGoal);
         }
     }

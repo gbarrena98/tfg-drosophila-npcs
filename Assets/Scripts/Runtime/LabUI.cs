@@ -137,12 +137,12 @@ namespace NpcLab.Runtime
         void DrawInstructions()
         {
             Box(new Rect(0,0,1440,900),background);Header("Instrucciones");Text("Cómo jugar",80,130,1200,60,title);
-            Card("Elige un circuito","A permite comparar el giro. B propone un zigzag. En C hacen falta dos llegadas y un tiempo mínimo por relevo. Usa un rumbo predefinido o escribe tu propio ángulo de salida.",80,250,410,205,false);
+            Card("Elige un circuito","Prueba el giro en A y el zigzag en B. En el relevo C, ambos deben tocar la baliza y cumplir el tiempo mínimo para pasar a la siguiente.",80,250,410,205,false);
             Card("Pronostica la llegada","Elige qué NPC llegará primero o apuesta por un empate de hasta 0,10 s. Puedes pausar y aislar un recorrido durante la carrera.",515,250,410,205,false);
             Card("Diseña tu circuito","En B puedes dibujar y mover obstáculos. En C abre «Editar metas», selecciona una baliza y pulsa en el mapa para colocarla. Guarda y prueba tu diseño.",950,250,410,205,false);
             Text("Enter: iniciar · Espacio / Esc: pausa y continuación · R: repetir desde resultados",80,510,1270,50,heading);
             Text("La flecha del agente muestra su rumbo. La línea que sale del cuerpo indica la referencia de giro. Cada controlador conserva su color y etiqueta.",80,590,1270,70,body);
-            Text("En «Casos del estudio» puedes repetir 90 pruebas con salida fija. En FC, elige 5°, 15° o 30° para ver cuándo se cumple medio segundo de precisión. «Ensayos del piloto» conserva las pruebas de desarrollo. Los CSV de cada partida se guardan por separado.",80,680,1270,95,small);
+            Text("En «Casos del estudio» abre FC-13 y cambia entre 5°, 15° y 30° al terminar. El panel derecho indica en qué instante se confirman 0,50 s seguidos de precisión. La última columna permite comparar ese instante con la primera llegada o con la de cada NPC.",80,680,1270,95,small);
             if(Button("Volver al inicio",80,805,330,55,true))app.ChangeScreen(LabScreen.Title);
         }
         void DrawCredits()

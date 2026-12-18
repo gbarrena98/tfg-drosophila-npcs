@@ -59,7 +59,7 @@ namespace NpcLab.Runtime
                         ? "Toca M1, M2 y M3 en orden. La bandera verde marca la baliza que persiguen los dos NPC."
                         : "La meta cambia a los 10 s. La bandera verde señala el objetivo activo.";
                 Text(help, 363, 805, 408, 64,small);
-                Text("Tu pronóstico  ·  empate hasta 0,10 s",809,762,578,35,small);
+                Text("Pronóstico opcional   ·   empate hasta 0,10 s",809,762,578,35,small);
                 string[] options={"Proporcional","PFL3","Empate"};
                 for(int i=0;i<3;++i)
                     if(Button(options[i],809+i*190,806,180,46,app.Prediction==i))
@@ -122,7 +122,7 @@ namespace NpcLab.Runtime
             Text(Degrees(app.GuideHeading), 43, 242, 253, 68, title);
             Text("Tiempo simulado", 46, 331, 248, 28, small);
             double time = Math.Max(app.Engines[0].Elapsed, app.Engines[1].Elapsed);
-            Text(F(time, "0.0") + " / " + F(app.Selected.settings.maxSeconds, "0") + " s", 46, 363, 250, 43, heading);
+            Text(F(time, results ? "0.00" : "0.0") + " / " + F(app.Selected.settings.maxSeconds, "0") + " s", 46, 363, 250, 43, heading);
             if (results)
             {
                 string hint = app.Prediction.HasValue ? Verdict() : Scenario == ScenarioKind.Open && Opposite && app.Engines[1].State == TrialState.Timeout
@@ -336,8 +336,7 @@ namespace NpcLab.Runtime
                 if (replayGoal)
                 {
                     double? end = e.ArrivalSeconds;
-                    if (app.FirstArrival) end = app.Engines[0].ArrivalSeconds.HasValue && app.Engines[1].ArrivalSeconds.HasValue
-                        ? (double?)Math.Min(app.Engines[0].Elapsed,app.Engines[1].Elapsed) : null;
+                    if (app.FirstArrival) end = ReplayWindows.FirstFinish(app.Engines);
                     double? margin = end - ReplayWindows.Confirmed(e,app.ReplayBand);
                     string label = !margin.HasValue ? "—" : F(Math.Abs(margin.Value))+(margin.Value < -1e-9 ? " s tarde" : " s");
                     Text(label,1182,y,210,34,readout);

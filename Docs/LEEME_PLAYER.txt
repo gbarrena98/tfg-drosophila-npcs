@@ -1,10 +1,16 @@
 DROSOPHILA NAVIGATION LAB
 TFG de Germán Barrena Alonso, UOC
-PEC4 · Versión candidata para Windows de 64 bits · 1.0.0-rc.1
+PEC4 · Gold Master 1.0.0 · Windows de 64 bits
 
 Extraer todos los archivos del ZIP y abrir DrosophilaNavigationLab.exe.
 Conservar UnityPlayer.dll y DrosophilaNavigationLab_Data junto al ejecutable.
 
+Primera partida
+Elige A para aprender los controles o «Casos del estudio» para reproducir
+los ensayos de la memoria. Puedes hacer un pronóstico o empezar directamente.
+El botón «Salir del juego» cierra la aplicación desde el menú principal.
+
+Circuitos A, B y C
 Las tarjetas A, B y C abren los tres circuitos. A abre el espacio A-00.
 Compara los dos NPC con la meta de frente, de lado,
 de espaldas o casi de espaldas. En A-00, ambos conocen la dirección de la meta.
@@ -31,6 +37,8 @@ Cada relevo también espera a que ambos NPC toquen el círculo anterior.
 Guardar diseño conserva tu relevo y Probar con ambos arranca la carrera.
 El juego guarda los diseños de B y de C de forma independiente.
 
+Controles y registros
+
 Mostrar en la arena permite aislar una trayectoria. Ensayos del piloto
 ofrece las 90 configuraciones originales y permite probar un solo NPC.
 Enter inicia la carrera, Espacio o Esc la pausa o continúa y R la repite.
@@ -38,6 +46,7 @@ Al terminar se exportan configuración, sesión, resumen, trazas y eventos.
 Abrir carpeta CSV muestra los archivos de esa sesión. Los datos se guardan en
 la carpeta persistente del usuario, bajo Trials, fuera de esta instalación.
 
+Casos del estudio
 PFL3 usa un modelo funcional publicado de 24 unidades. Los pesos auditados
 de FlyWire no intervienen en esta versión. Se conserva la limitación a 180 grados.
 En Casos del estudio se puede reproducir cualquiera de las 90 configuraciones
@@ -52,7 +61,9 @@ tiempo desde el cambio hasta el inicio de esa ventana a 15°. Los márgenes
 alternativos no cambian el giro ni el resultado. El botón Hasta la 1.ª llegada
 alterna el tiempo disponible hasta que acaba el primer NPC o hasta que
 acaba cada uno. Si la confirmación fue posterior al primer cruce, se indica
-el retraso. Un guion indica que falta un dato. alignment.csv guarda los tres.
+el retraso. «No cumple» significa que el NPC terminó sin mantener esa precisión
+durante medio segundo. Un guion indica que falta una llegada o una confirmación.
+El archivo alignment.csv guarda los tres márgenes.
 En FB-27, compara la velocidad que pide cada NPC con lo que consigue avanzar.
 En FA-27 observa el tiempo que tarda cada NPC en encarar la meta a menos de 90°.
 
