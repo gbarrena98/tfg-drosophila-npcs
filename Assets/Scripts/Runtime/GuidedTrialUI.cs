@@ -29,13 +29,14 @@ namespace NpcLab.Runtime
 
         void DrawGuide()
         {
-            Header((app.Variant == GuideVariant.Workshop ? "Circuito libre" : Scenario == ScenarioKind.Open ? "Primer ensayo" : "Ensayo guiado") + "   /   "
+            Header((app.IsReplay ? "Casos del estudio" : app.Variant == GuideVariant.Workshop ? "Circuito libre" : Scenario == ScenarioKind.Open ? "Primer ensayo" : "Ensayo guiado") + "   /   "
                 + app.Selected.configurationId + " · " + LabApp.ScenarioNames[app.Selected.scenario].Substring(4));
             LabScreen screen = app.ScreenState;
             bool preparing = screen == LabScreen.GuideSetup;
             Surface(new Rect(24, 102, 300, 776), panel, edge);
             Surface(new Rect(1068, 102, 348, 622), panel, edge);
-            if (preparing) DrawGuideSetup();
+            if (preparing && app.IsReplay) DrawReplaySetup();
+            else if (preparing) DrawGuideSetup();
             else DrawGuideControls();
             if (!app.IsGuided || app.ScreenState != screen) return;
 
@@ -43,7 +44,8 @@ namespace NpcLab.Runtime
             Box(new Rect(arena.x, arena.y - 5, arena.width, 1), edge);
             Box(new Rect(arena.x, arena.yMax + 3, arena.width, 1), edge);
             DrawGuideMap(preparing);
-            DrawObservations(preparing);
+            if (app.IsReplay) DrawReplayPanel(preparing);
+            else DrawObservations(preparing);
 
             Surface(new Rect(340, 743, 1076, 135), panel, edge);
             if (preparing)
@@ -55,7 +57,7 @@ namespace NpcLab.Runtime
                 else if (Scenario == ScenarioKind.MovingGoal)
                     help = app.Selected.HasThirdGoal
                         ? "Toca M1, M2 y M3 en orden. La bandera verde marca la baliza que persiguen los dos NPC."
-                        : "La bandera verde marca la meta activa. En el piloto cambia al cumplirse el tiempo.";
+                        : "La meta cambia a los 10 s. La bandera verde señala el objetivo activo.";
                 Text(help, 363, 805, 408, 64,small);
                 Text("Tu pronóstico  ·  empate hasta 0,10 s",809,762,578,35,small);
                 string[] options={"Proporcional","PFL3","Empate"};
@@ -127,11 +129,12 @@ namespace NpcLab.Runtime
                     ? "Prueba «Casi de espaldas» para ver qué cambia con un solo grado."
                     : Verdict();
                 Text(hint, 46, 432, 252, 88);
-                if (Button("Cambiar rumbo y repetir", 45, 531, 257, 52, true)) app.PrepareGuide();
-                if (Button("Repetir el mismo rumbo", 45, 595, 257, 44)) app.StartTrial();
-                if (Button(app.Variant==GuideVariant.Workshop ? "Volver al editor" : "Ensayos del piloto", 45, 652, 257, 44))
+                if (Button(app.IsReplay ? "Elegir otro caso" : "Cambiar rumbo y repetir", 45, 531, 257, 52, true)) app.PrepareGuide();
+                if (Button(app.IsReplay ? "Repetir el caso" : "Repetir el mismo rumbo", 45, 595, 257, 44)) app.StartTrial();
+                if (Button(app.IsReplay ? "Caso siguiente" : app.Variant==GuideVariant.Workshop ? "Volver al editor" : "Ensayos del piloto", 45, 652, 257, 44))
                 {
-                    if(app.Variant==GuideVariant.Workshop) app.EnterWorkshop(Scenario);
+                    if(app.IsReplay) app.ChooseCase(app.ReplayIndex+1);
+                    else if(app.Variant==GuideVariant.Workshop) app.EnterWorkshop(Scenario);
                     else app.ChangeScreen(LabScreen.Setup);
                 }
                 if (Button(app.ResultsSaved ? "Abrir carpeta CSV" : "Reintentar guardado", 45, 709, 257, 44))
@@ -300,8 +303,15 @@ namespace NpcLab.Runtime
             Text("Llegada", 587, 753, 180, 26, small);
             Text("Recorrido", 779, 753, 152, 26, small);
             string measure = Scenario == ScenarioKind.MovingGoal ? app.Selected.HasThirdGoal ? "Reorient. M2 / M3" : "Reorientación" : Scenario == ScenarioKind.Obstacles ? "Contactos" : "Dist. a meta";
+            if (app.IsReplay && Scenario == ScenarioKind.MovingGoal) measure = "Latencia a 15°";
             Text(measure, 945, 753, 206, 26, small);
-            if (previous != null) Text("Antes (" + Degrees(previous[0].Definition.initialHeading) + ")", 1182, 753, 210, 26, small);
+            bool replayGoal = app.IsReplay && Scenario == ScenarioKind.MovingGoal;
+            if (replayGoal)
+            {
+                if (Button(app.FirstArrival ? "Hasta la 1.ª llegada" : "Hasta su llegada",1160,747,239,33))
+                    app.FirstArrival = !app.FirstArrival;
+            }
+            else if (previous != null) Text("Antes (" + Degrees(previous[0].Definition.initialHeading) + ")", 1182, 753, 210, 26, small);
             else if (app.Selected.HasThirdGoal) Text("Balizas tocadas",1182,753,210,26,small);
             Box(new Rect(360, 783, 1030, 1), edge);
             for (int i = 0; i < app.Engines.Count; i++)
@@ -323,7 +333,16 @@ namespace NpcLab.Runtime
                     value+=" s";
                 }
                 Text(value,945,y,203,34,readout);
-                if (previous != null) Text(Arrival(previous[i]),1182,y,207,34);
+                if (replayGoal)
+                {
+                    double? end = e.ArrivalSeconds;
+                    if (app.FirstArrival) end = app.Engines[0].ArrivalSeconds.HasValue && app.Engines[1].ArrivalSeconds.HasValue
+                        ? (double?)Math.Min(app.Engines[0].Elapsed,app.Engines[1].Elapsed) : null;
+                    double? margin = end - ReplayWindows.Confirmed(e,app.ReplayBand);
+                    string label = !margin.HasValue ? "—" : F(Math.Abs(margin.Value))+(margin.Value < -1e-9 ? " s tarde" : " s");
+                    Text(label,1182,y,210,34,readout);
+                }
+                else if (previous != null) Text(Arrival(previous[i]),1182,y,207,34);
                 else if (app.Selected.HasThirdGoal) Text(e.VisitedBeacons+" / 3",1182,y,207,34,readout);
             }
         }
@@ -370,6 +389,8 @@ namespace NpcLab.Runtime
 
         void MapLabel(string label, Vector2 origin, float width)
         {
+            origin.x=Mathf.Clamp(origin.x,LabApp.GuideArena.x,LabApp.GuideArena.xMax-width);
+            origin.y=Mathf.Clamp(origin.y,LabApp.GuideArena.y,LabApp.GuideArena.yMax-27);
             Surface(new Rect(origin.x, origin.y, width, 27),background,edge,3);
             Text(label,origin.x+6,origin.y+2,width-9,25,small);
         }

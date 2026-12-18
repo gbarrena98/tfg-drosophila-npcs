@@ -8,11 +8,11 @@ using UnityEngine;
 namespace NpcLab.Runtime
 {
     public enum LabScreen { Title, Setup, Running, Paused, Results, Instructions, Credits, GuideSetup, Workshop }
-    public enum GuideVariant { Pilot, Challenge, Workshop }
+    public enum GuideVariant { Pilot, Challenge, Workshop, Replay }
 
     public sealed class LabApp : MonoBehaviour
     {
-        public const string AppVersion = "0.4.0-study";
+        public const string AppVersion = "1.0.0-rc.1";
         public const string HeadingRangeHint = "Indica un ángulo entre −180° y 180°.";
         public static readonly Rect GuideArena = new Rect(340, 112, 712, 612);
         public static readonly Rect WorkshopArena = new Rect(344, 139, 728, 652);
@@ -98,6 +98,43 @@ namespace NpcLab.Runtime
             ExportFolder = Notice = "";
             ResultsSaved = false;
             PrepareGuide();
+        }
+
+        // Only a presentation mode. The immutable case matrix is verified by Study.Load.
+        TrialDefinition[] replayMatrix;
+        public bool IsReplay => IsGuided && Variant == GuideVariant.Replay;
+        public int ReplayIndex { get; private set; }
+        public bool FirstArrival { get; set; } = true;
+        public int ReplayBand { get; set; } = 15;
+
+        public void ChooseCase(int index)
+        {
+            try
+            {
+                if (replayMatrix == null)
+                    replayMatrix = Study.Load(Path.Combine(Application.streamingAssetsPath, "PEC4.csv"));
+                var choice = replayMatrix[(index % 90 + 90) % 90].Copy();
+                choice.datasetRole = "pec4-replay";
+                guideSelection = choice;
+                ReplayIndex = choice.scenario * 30 + choice.index;
+                ReplayBand = 15;
+                FirstArrival = true;
+                Variant = GuideVariant.Replay;
+                IsGuided = true;
+                GuideHeading = choice.initialHeading;
+                GuideHeadingInput = HeadingText(GuideHeading);
+                Engines.Clear();
+                PreviousGuideTrial = null;
+                ResultsSaved = false;
+                guideSpeed = 1;
+                Notice = ExportFolder = "";
+                PrepareGuide();
+            }
+            catch (Exception ex)
+            {
+                Notice = "Revisa PEC4.csv en la carpeta StreamingAssets del juego.";
+                Debug.LogWarning(ex.Message);
+            }
         }
 
         public void PrepareGuide()
@@ -208,7 +245,8 @@ namespace NpcLab.Runtime
                     Notice = HeadingRangeHint;
                     return;
                 }
-                if (IsGuided) heading = GuideHeading;
+                if (IsReplay) heading = definition.initialHeading;
+                else if (IsGuided) heading = GuideHeading;
                 else if (HeadingInput == HeadingText(definition.initialHeading)) heading = definition.initialHeading;
                 if (heading != definition.initialHeading)
                 {
@@ -222,12 +260,12 @@ namespace NpcLab.Runtime
                 var next = new List<TrialEngine>(kinds.Count);
                 foreach (ControllerKind kind in kinds)
                 {
-                    var engine = new TrialEngine(definition, kind);
+                    var engine = new TrialEngine(definition, kind, !IsReplay);
                     engine.Start();
                     next.Add(engine);
                 }
                 World.Rebuild(definition, kinds);
-                if (IsGuided && Engines.Count > 0)
+                if (IsGuided && !IsReplay && Engines.Count > 0)
                     PreviousGuideTrial = Engines.ToArray();
                 Engines.Clear();
                 Engines.AddRange(next);
@@ -328,8 +366,10 @@ namespace NpcLab.Runtime
                 string environment = "App " + AppVersion + "; Unity " + Application.unityVersion + "; "
                     + (Application.isEditor ? "Editor" : "Player") + "; " + SystemInfo.operatingSystem + "; "
                     + SystemInfo.processorType + "; visual speed " + PlaybackSpeed + "; mode "
-                    + (IsGuided && Variant==GuideVariant.Workshop ? "workshop" : IsGuided ? "guided" : "free");
+                    + (IsReplay ? "replay" : IsGuided && Variant==GuideVariant.Workshop ? "workshop" : IsGuided ? "guided" : "free");
                 TrialExport.Write(ExportFolder, Engines, environment);
+                if (IsReplay && Selected.scenario == (int)ScenarioKind.MovingGoal)
+                    ReplayWindows.Export(ExportFolder, Engines);
                 ResultsSaved = true;
                 Notice = "Resultados guardados.";
             }

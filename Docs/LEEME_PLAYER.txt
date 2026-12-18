@@ -1,6 +1,6 @@
 DROSOPHILA NAVIGATION LAB
 TFG de Germán Barrena Alonso, UOC
-PEC3 · Alfa jugable · Versión 0.3.1-pec3
+PEC4 · Versión candidata para Windows de 64 bits · 1.0.0-rc.1
 
 Extraer todos los archivos del ZIP y abrir DrosophilaNavigationLab.exe.
 Conservar UnityPlayer.dll y DrosophilaNavigationLab_Data junto al ejecutable.
@@ -40,7 +40,21 @@ la carpeta persistente del usuario, bajo Trials, fuera de esta instalación.
 
 PFL3 usa un modelo funcional publicado de 24 unidades. Los pesos auditados
 de FlyWire no intervienen en esta versión. Se conserva la limitación a 180 grados.
-Los casos incluidos son de desarrollo y no constituyen una evaluación final.
+En Casos del estudio se puede reproducir cualquiera de las 90 configuraciones
+del capítulo 5. Elige un grupo, cambia de caso o utiliza los accesos directos.
+La salida es fija. El juego vuelve a calcular cada recorrido y guarda las
+sesiones como pec4-replay, separadas de la evaluación original.
+
+En FC-13 se puede cambiar el margen de 15° a 5° o 30° durante la carrera o
+una vez terminada. El panel de la derecha indica el instante del reloj
+en que se confirman 0,50 s seguidos dentro del margen. Abajo aparece el
+tiempo desde el cambio hasta el inicio de esa ventana a 15°. Los márgenes
+alternativos no cambian el giro ni el resultado. El botón Hasta la 1.ª llegada
+alterna el tiempo disponible hasta que acaba el primer NPC o hasta que
+acaba cada uno. Si la confirmación fue posterior al primer cruce, se indica
+el retraso. Un guion indica que falta un dato. alignment.csv guarda los tres.
+En FB-27, compara la velocidad que pide cada NPC con lo que consigue avanzar.
+En FA-27 observa el tiempo que tarda cada NPC en encarar la meta a menos de 90°.
 
 Autor: Germán Barrena Alonso. Tutor: Daniel Hernández Palomeque.
 Modelo: Mussells Pires et al., Nature 626, 808-818 (2024).

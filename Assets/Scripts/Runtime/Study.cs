@@ -19,7 +19,7 @@ namespace NpcLab.Runtime
         static string N(double v) => Angles.Number(v);
         static void Check(bool ok, string message) { if (!ok) throw new InvalidDataException(message); }
 
-        static TrialDefinition[] Load(string file)
+        internal static TrialDefinition[] Load(string file)
         {
             string csv = File.ReadAllText(file).Replace("\r\n","\n");
             using (var sha = SHA256.Create())

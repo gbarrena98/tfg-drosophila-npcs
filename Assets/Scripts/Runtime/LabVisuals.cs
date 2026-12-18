@@ -146,7 +146,7 @@ namespace NpcLab.Runtime
             Marker(new Vector2(47,40),ControllerKind.Pfl3);
             Text("Drosophila Navigation Lab", 81, 11, 775, 41, heading);
             Text(subtitle, 82, 48, 960, 26, small);
-            Text("PEC3   /   " + LabApp.AppVersion, 1194, 32, 222, 29, caption);
+            Text("PEC4   /   " + LabApp.AppVersion, 1194, 32, 222, 29, caption);
         }
 
         void ArenaPreview()
@@ -179,6 +179,8 @@ namespace NpcLab.Runtime
             if (Button("Taller de obstáculos",67,438,290,57)) app.EnterWorkshop();
             if (Button("Editor de metas",374,438,297,57)) app.EnterWorkshop(ScenarioKind.MovingGoal);
             if (Button("Ensayos del piloto",67,515,290,46)) app.ChangeScreen(LabScreen.Setup);
+            if (Button("Casos del estudio",374,515,297,46)) app.ChooseCase(73);
+            if (app.Notice.Length != 0) Text(app.Notice,68,572,650,46,small);
             ArenaPreview();
             Box(new Rect(65,637,1310,2),edge);
             Text("Selección de circuito",66,649,640,49,heading);
@@ -188,7 +190,7 @@ namespace NpcLab.Runtime
                 app.EnterGuide();
             if (CircuitCard(510,"B  ·  Zigzag de obstáculos","Seis obstáculos, una bandera. Compara por qué lado pasa cada NPC."))
                 app.EnterGuide(ScenarioKind.Obstacles);
-            if (CircuitCard(954,"C  ·  Relevo de balizas","Sigue a los dos NPC por tres balizas. Cada relevo espera a que lleguen ambos."))
+            if (CircuitCard(954,"C  ·  Relevo de balizas","Sigue a los dos NPC por tres balizas. El relevo exige tiempo y la llegada de ambos."))
                 app.EnterGuide(ScenarioKind.MovingGoal);
         }
     }

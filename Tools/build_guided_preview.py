@@ -63,11 +63,20 @@ def main():
         assets = player / 'DrosophilaNavigationLab_Data/StreamingAssets'
         assets.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / 'Assets/StreamingAssets/Drosophila.png', assets / 'Drosophila.png')
+        matrix = (ROOT / 'Validation/PEC4/cases.csv').read_bytes().replace(b'\r\n',b'\n')
+        if (ROOT/'Assets/StreamingAssets/PEC4.csv').read_bytes().replace(b'\r\n',b'\n') != matrix:
+            raise ValueError('The replay matrix differs from the frozen study.')
+        (assets / 'PEC4.csv').write_bytes(matrix)
+        shutil.copyfile(ROOT/'LICENCIA.md',player/'LICENCIA.md')
+        shutil.copyfile(ROOT/'Research/Bloque1/third_party/MaimonLab_MIT_LICENSE.txt',player/'MaimonLab_MIT_LICENSE.txt')
+        core_source=(ROOT/'Assets/Scripts/Core/Navigation.cs').read_text(encoding='utf-8')
+        core_version=re.search(r'public const string CoreVersion = "([^"]+)";',core_source).group(1)
         notices = (ROOT / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
         (player / 'THIRD_PARTY_NOTICES.md').write_bytes(notices.encode('utf-8'))
         info_path = player / 'build_info.json'
         info = json.loads(info_path.read_bytes())
-        info.update(appVersion=version, coreVersion=version, coreAssemblySha256=sha256(core),
+        info.update(appVersion=version, coreVersion=core_version, coreAssemblySha256=sha256(core),
+                    studyMatrixSha256=sha256(assets/'PEC4.csv'),
                     buildMethod='incremental Mono core and runtime assemblies and streaming artwork',
                     illustrationSha256=sha256(assets / 'Drosophila.png'),
                     basePlayerTag=BASE_TAG, basePlayerZipSha256=BASE_SHA, runtimeAssemblySha256=sha256(runtime))
