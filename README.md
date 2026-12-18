@@ -1,16 +1,20 @@
 # Drosophila Navigation Lab
 
-Prototipo de navegación de NPCs desarrollado para el TFG de Germán Barrena Alonso, del Grado de Ingeniería Informática de la UOC.
+Juego de navegación de NPCs desarrollado para el TFG de Germán Barrena Alonso, del Grado de Ingeniería Informática de la UOC.
 
 El proyecto compara dos formas de orientar un agente hacia una meta: un controlador proporcional y una adaptación de un modelo de 24 unidades PFL3 de *Drosophila melanogaster*. La aplicación permite observar sus recorridos y exportar los resultados de cada ensayo.
 
-## PEC4 · Candidata de Windows 1.0.0-rc.1
+## PEC4 · Windows 1.0.0 en revisión
 
-[Descargar la candidata desde Actions](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50206155317/artifacts/17187415581) · [Pruebas de Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50206155317) · [Guía para reproducir los casos](Docs/PEC4_CANDIDATA.md)
+[Descargar el juego para Windows de 64 bits](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50210992460/artifacts/17189300763) · [Repetir los casos de la memoria](Docs/PEC4_GOLD.md) · [Verificación en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50210992460)
 
-El archivo de Actions es temporal y puede requerir iniciar sesión en GitHub. Extrae el archivo exterior, descomprime `Windows.zip` y abre `DrosophilaNavigationLab.exe` con sus carpetas. Esta compilación se conserva para las pruebas de uso previas al cierre.
+La versión 1.0.0 se conserva en esta rama de revisión. La descarga de GitHub Actions es temporal, hasta el 18 de marzo de 2027 (UTC), y puede requerir iniciar sesión. Extrae primero el archivo de Actions y después `Windows.zip`. Abre `DrosophilaNavigationLab.exe` dentro de la carpeta del juego. Mantén juntos el ejecutable y todos los archivos extraídos. No hace falta instalar Unity.
 
-En el menú, abre **Casos del estudio** para repetir cualquiera de las 90 comparaciones con el rumbo fijado. En FC-13, prueba los botones de 5°, 15° y 30° al terminar la carrera. La última columna permite alternar entre la primera llegada y la llegada de cada NPC. En FC-25 podrás comprobar por qué importa esa elección. Los archivos de las partidas nuevas llevan la etiqueta `pec4-replay`. Las pruebas de la interfaz y las observaciones de participantes se registran por separado.
+**Primera partida.** Entra en **A · Espacio abierto**, elige el rumbo y pulsa Intro. Puedes pronosticar el resultado antes de salir, pausar con la barra espaciadora y repetir con R desde los resultados. Prueba a cambiar un solo grado entre −135° y −134°.
+
+**Reproduce el estudio.** Abre **Casos del estudio** y selecciona **FC-13**. Al terminar, pulsa **5°** y compara la llegada con la confirmación del giro. En **FC-25**, cambia entre **Hasta la 1.ª llegada** y **Hasta su llegada**. El límite de tiempo cambia la lectura de la partida aunque las trayectorias sean las mismas.
+
+La compilación conserva las 210 trayectorias de referencia en la prueba automática de Windows. Las nuevas partidas del modo de estudio se guardan en el equipo con la etiqueta `pec4-replay`. La verificación del programa se realizó sin participantes externos.
 
 ## PEC4 · Evaluación experimental
 

@@ -68,7 +68,7 @@ La [release v0.2.0-pec2](https://github.com/gbarrena98/tfg-drosophila-npcs/relea
 - Simetría antipodal conservada y ausencia de aprendizaje.
 - Coste por paso sensible a resolución del reloj; medido por lotes y por llamadas individuales en el Player de Windows de la PEC4.
 - Accesibilidad revisada en diseño mediante etiquetas, colores y atajos básicos; no se ha validado compatibilidad con lector de pantalla ni navegación completa por teclado.
-- La [matriz de la PEC4](PEC4_PROTOCOLO.md) se fijó antes de simular. Sus condiciones son deterministas y los reflejos no se consideran muestras independientes. La [candidata](PEC4_CANDIDATA.md) permite repetir el estudio desde la interfaz.
+- La [matriz de la PEC4](PEC4_PROTOCOLO.md) se fijó antes de simular. Sus condiciones son deterministas y los reflejos no se consideran muestras independientes. La [versión 1.0.0](PEC4_GOLD.md) permite repetir el estudio desde la interfaz.
 
 ## Relevo de tres balizas en la PEC3
 
