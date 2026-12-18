@@ -4,11 +4,19 @@ Prototipo de navegación de NPCs desarrollado para el TFG de Germán Barrena Alo
 
 El proyecto compara dos formas de orientar un agente hacia una meta: un controlador proporcional y una adaptación de un modelo de 24 unidades PFL3 de *Drosophila melanogaster*. La aplicación permite observar sus recorridos y exportar los resultados de cada ensayo.
 
+## PEC4 · Candidata de Windows 1.0.0-rc.1
+
+[Descargar la candidata desde Actions](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50206155317/artifacts/17187415581) · [Pruebas de Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50206155317) · [Guía para reproducir los casos](Docs/PEC4_CANDIDATA.md)
+
+El archivo de Actions es temporal y puede requerir iniciar sesión en GitHub. Extrae el archivo exterior, descomprime `Windows.zip` y abre `DrosophilaNavigationLab.exe` con sus carpetas. Esta compilación se conserva para las pruebas de uso previas al cierre.
+
+En el menú, abre **Casos del estudio** para repetir cualquiera de las 90 comparaciones con el rumbo fijado. En FC-13, prueba los botones de 5°, 15° y 30° al terminar la carrera. La última columna permite alternar entre la primera llegada y la llegada de cada NPC. En FC-25 podrás comprobar por qué importa esa elección. Los archivos de las partidas nuevas llevan la etiqueta `pec4-replay`. Las pruebas de la interfaz y las observaciones de participantes se registran por separado.
+
 ## PEC4 · Evaluación experimental
 
 [Cómo ejecutar las pruebas](Docs/PEC4_EJECUCION.md) · [Protocolo previo](Docs/PEC4_PROTOCOLO.md) · [Matriz de pruebas](Validation/PEC4/cases.csv)
 
-La versión experimental `0.4.0-study` añade una ejecución por lotes en Windows, una comparación con el núcleo fuera de Unity y medidas de tiempo del giro. Se conservan los modos jugables de la PEC3 y se separan los registros del piloto de los de la evaluación.
+El núcleo experimental `0.4.0-study` incluye una ejecución por lotes en Windows, una comparación con el núcleo fuera de Unity y medidas de tiempo del giro. Se conservan los modos jugables de la PEC3 y se separan los registros del piloto de los de la evaluación.
 
 ## Alfa jugable de la PEC3
 
@@ -87,7 +95,7 @@ También se pueden ejecutar sin Unity, con **.NET SDK 10**, desde la raíz del p
 dotnet run --project Tools/CoreHarness -- check --root .
 ```
 
-Los informes de la PEC2 recogen 20 comprobaciones del núcleo, un piloto de 180 ejecuciones y la compilación de los scripts contra la API de Unity. Las comprobaciones locales en el editor y el Player se registran en [Docs/ACEPTACION_UNITY.csv](Docs/ACEPTACION_UNITY.csv), junto con el informe del núcleo ejecutado desde Unity. La versión para Windows está publicada y se ha comprobado la integridad del ZIP distribuido. El piloto utiliza configuraciones de desarrollo. La evaluación final del TFG se realizará con configuraciones reservadas.
+Los informes de la PEC2 recogen 20 comprobaciones del núcleo, un piloto de 180 ejecuciones y la compilación de los scripts contra la API de Unity. Las comprobaciones locales en el editor y el Player se registran en [Docs/ACEPTACION_UNITY.csv](Docs/ACEPTACION_UNITY.csv), junto con el informe del núcleo ejecutado desde Unity. La versión para Windows está publicada y se ha comprobado la integridad del ZIP distribuido. El piloto utiliza configuraciones de desarrollo. La evaluación del TFG utilizó otras 90 configuraciones, definidas en el protocolo de la PEC4.
 
 La PEC3 amplía el conjunto a 25 comprobaciones del núcleo y prueba la navegación por menús, los rumbos manuales, el guardado de ambos editores y los CSV desde el ejecutable distribuido.
 

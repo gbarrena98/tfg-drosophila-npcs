@@ -1,6 +1,6 @@
 """Automated checks using fictional input in an isolated, temporary browser profile."""
 from pathlib import Path
-import csv,json
+import csv,json,re
 from playwright.sync_api import sync_playwright
 wd=Path('Builds/Form')
 wd.mkdir(exist_ok=True,parents=True)
@@ -15,6 +15,7 @@ with sync_playwright() as pp:
  page.screenshot(path=str(wd/'form.png'),full_page=True)
  page.click('#print')
  page.pdf(path=str(wd/'print.pdf'),format='A4',margin={k:'16mm' for k in ['top','bottom','right','left']})
+ assert len(re.findall(rb'/Type\s*/Page\b',(wd/'print.pdf').read_bytes()))==1
  page.click('#guide summary');page.check('#ok')
  for j in range(5):
   page.locator('#choices button').nth(j%4).click()
