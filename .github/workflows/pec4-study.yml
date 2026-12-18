@@ -1,0 +1,50 @@
+name: PEC4 - Evaluación en Windows
+on:
+  push:
+    branches: [pec4/bloques-1-2]
+    paths:
+      - '.github/workflows/pec4-study.yml'
+      - 'Assets/Scripts/**'
+      - 'Tools/PEC4/**'
+      - 'Tools/build_guided_preview.py'
+      - 'Validation/PEC4/cases.csv'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.403'
+      - name: Verificar fuentes y matriz
+        run: |
+          python Tools/validate_repository.py
+          python Tools/PEC4/design.py
+          dotnet run --project Tools/CoreHarness -c Release -- check --root .
+      - name: Contrastar el núcleo dotnet
+        run: dotnet run --project Tools/PEC4 -c Release -- Validation/PEC4/cases.csv Builds/Study/Dotnet
+      - name: Construir el Player de prueba sin publicar
+        run: python Tools/build_guided_preview.py --output Builds/StudyPlayer.zip
+      - name: Ejecutar pruebas, controles y medidas en Unity
+        run: python Tools/PEC4/launch.py Builds/StudyPlayer.zip Builds/Study/Unity
+      - name: Verificar y resumir las ejecuciones
+        run: python Tools/PEC4/analyze.py Builds/Study
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PEC4-evidencia
+          path: |
+            Builds/Study/Unity/
+            Builds/Study/Dotnet/*.csv
+            Builds/Study/Dotnet/*.json
+            Builds/Study/Dotnet/complete.txt
+            Builds/Study/Report/
+            Validation/Executed/core_checks.json
+          if-no-files-found: warn
+          retention-days: 60

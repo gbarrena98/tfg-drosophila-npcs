@@ -96,7 +96,7 @@ namespace NpcLab.Core
 
     public sealed class TrialEngine
     {
-        public const string CoreVersion = "0.3.1-pec3";
+        public const string CoreVersion = "0.4.0-study";
         public readonly TrialDefinition Definition;
         public readonly ControllerKind Kind;
         public readonly List<TrialSample> Samples = new List<TrialSample>();
@@ -135,13 +135,18 @@ namespace NpcLab.Core
         readonly IHeadingController controller;
         readonly SharedNavigator navigator = new SharedNavigator();
         readonly HashSet<int> previousContacts = new HashSet<int>();
-        readonly bool measureTime;
+        readonly bool measureTime, disableFilterAtSwitch;
         int steps;
         double integratedError, weightedTime, activeError, activeTime, beforeError, beforeTime, afterError, afterTime;
         double inBandSince = double.NaN;
 
-        public TrialEngine(TrialDefinition definition, ControllerKind kind, bool measureTime = true)
+        public TrialEngine(TrialDefinition definition, ControllerKind kind, bool measureTime = true,
+                           bool disableFilterAtSwitch = false)
         {
+            if (disableFilterAtSwitch && (kind != ControllerKind.Pfl3 || definition.scenario != 2 ||
+                definition.HasThirdGoal || definition.datasetRole != "pec4-filter-control"))
+                throw new ArgumentException("This option is only valid for the separate PEC4 filter control.");
+            this.disableFilterAtSwitch = disableFilterAtSwitch;
             definition.Validate(); Definition = definition.Copy(); Kind = kind; this.measureTime = measureTime;
             Position = Definition.start; Heading = Definition.initialHeading; Goal = Definition.goal;
             ReferenceHeading = Heading; State = TrialState.Ready;
@@ -195,6 +200,8 @@ namespace NpcLab.Core
             if (dt <= 1e-12) { State = TrialState.Timeout; return; }
             if (HasNextGoal && releaseBeacon && time + 1e-10 >= NextChangeSeconds)
             {
+                // Only the secondary study arm changes tau, before the first step with the new goal.
+                if (disableFilterAtSwitch) ((Pfl3Controller)controller).DisableTemporalFilter();
                 GoalStage++;
                 Goal = Definition.GoalAt(GoalStage);
                 inBandSince = double.NaN;

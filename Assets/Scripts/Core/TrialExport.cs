@@ -83,13 +83,15 @@ namespace NpcLab.Core
         public static void Write(string folder, IList<TrialEngine> trials, string environment)
         {
             if (trials == null || trials.Count == 0) throw new ArgumentException("No trials to export.");
+            string role = trials[0].Definition.datasetRole;
+            bool primary = role == "pec4-reserved";
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, "configuration.json"), JsonText.Configuration(trials[0].Definition), new UTF8Encoding(false));
             File.WriteAllText(Path.Combine(folder, "session.json"), "{\"coreVersion\":" + JsonText.Quote(TrialEngine.CoreVersion) +
                 ",\"createdUtc\":" + JsonText.Quote(DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)) +
                 ",\"environment\":" + JsonText.Quote(environment) +
                 ",\"controllerTimingEnabled\":" + (trials[0].TimingEnabled ? "true" : "false") +
-                ",\"model\":\"published_PFL3_24_unit_functional_model\",\"flywireWeightsUsed\":false,\"finalResearchEvaluation\":false}\n", new UTF8Encoding(false));
+                ",\"model\":\"published_PFL3_24_unit_functional_model\",\"flywireWeightsUsed\":false,\"datasetRole\":" + JsonText.Quote(role) + ",\"finalResearchEvaluation\":" + (primary ? "true" : "false") + ",\"disablePfl3FilterAtSwitch\":" + (role == "pec4-filter-control" ? "true" : "false") + "}\n", new UTF8Encoding(false));
             using (StreamWriter summary = new StreamWriter(Path.Combine(folder, "summary.csv"), false, new UTF8Encoding(false)))
             {
                 summary.WriteLine(SummaryHeader);

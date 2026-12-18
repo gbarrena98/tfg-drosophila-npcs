@@ -158,6 +158,7 @@ namespace NpcLab.Core
         public double LeftActivity { get; private set; }
         public double RightActivity { get; private set; }
         public Pfl3Controller(SimSettings settings) { this.settings = settings.Copy(); }
+        internal void DisableTemporalFilter() { settings.tau = 0; }
         public static double Softplus(double x) { return Math.Max(x, 0) + Math.Log(1 + Math.Exp(-Math.Abs(x))); }
         public static double Rate(double h, double g, int i, bool right)
         {

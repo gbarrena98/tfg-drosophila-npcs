@@ -12,7 +12,7 @@ namespace NpcLab.Runtime
 
     public sealed class LabApp : MonoBehaviour
     {
-        public const string AppVersion = "0.3.1-pec3";
+        public const string AppVersion = "0.4.0-study";
         public const string HeadingRangeHint = "Indica un ángulo entre −180° y 180°.";
         public static readonly Rect GuideArena = new Rect(340, 112, 712, 612);
         public static readonly Rect WorkshopArena = new Rect(344, 139, 728, 652);
@@ -49,6 +49,7 @@ namespace NpcLab.Runtime
 
         void Awake()
         {
+            if (Application.isBatchMode && StudyPlayer.TryRun()) { enabled = false; return; }
             Application.runInBackground = true;
             Time.fixedDeltaTime = .02f;
             Time.timeScale = 1;

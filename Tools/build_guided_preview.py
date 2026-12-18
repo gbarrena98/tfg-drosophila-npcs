@@ -1,4 +1,4 @@
-"""Build the PEC3 Windows alpha using the released Mono Player and the current interface and artwork."""
+"""Build a Windows test build using the released Mono Player and the current interface and artwork."""
 import argparse
 import hashlib
 import json
@@ -48,7 +48,7 @@ def main():
         sdks = subprocess.check_output([args.dotnet, '--list-sdks'], text=True).splitlines()
         sdk_line = next((line for line in sdks if line.startswith(sdk_version + ' [')), None)
         if sdk_line is None:
-            raise RuntimeError(f'The reproducible PEC3 build requires .NET SDK {sdk_version}.')
+            raise RuntimeError(f'The reproducible Windows build requires .NET SDK {sdk_version}.')
         compiler = Path(sdk_line.split('[', 1)[1].rstrip(']')) / sdk_version / 'Roslyn/bincore/csc.dll'
 
         core = managed / 'NpcLab.Core.dll'
