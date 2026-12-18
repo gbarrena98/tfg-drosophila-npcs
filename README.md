@@ -4,6 +4,12 @@ Prototipo de navegación de NPCs desarrollado para el TFG de Germán Barrena Alo
 
 El proyecto compara dos formas de orientar un agente hacia una meta: un controlador proporcional y una adaptación de un modelo de 24 unidades PFL3 de *Drosophila melanogaster*. La aplicación permite observar sus recorridos y exportar los resultados de cada ensayo.
 
+## PEC4 · Evaluación experimental
+
+[Cómo ejecutar las pruebas](Docs/PEC4_EJECUCION.md) · [Protocolo previo](Docs/PEC4_PROTOCOLO.md) · [Matriz de pruebas](Validation/PEC4/cases.csv)
+
+La versión experimental `0.4.0-study` añade una ejecución por lotes en Windows, una comparación con el núcleo fuera de Unity y medidas de tiempo del giro. Se conservan los modos jugables de la PEC3 y se separan los registros del piloto de los de la evaluación.
+
 ## Alfa jugable de la PEC3
 
 [Descargar el juego para Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v0.3.1-pec3/Windows.zip) · [Demostración en vídeo](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v0.3.1-pec3/Demostracion_PEC3.mp4) · [Versión v0.3.1-pec3](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/tag/v0.3.1-pec3)
