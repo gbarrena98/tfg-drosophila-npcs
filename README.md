@@ -4,11 +4,13 @@ Juego de navegación de NPCs desarrollado para el TFG de Germán Barrena Alonso,
 
 El proyecto compara dos formas de orientar un agente hacia una meta: un controlador proporcional y una adaptación de un modelo de 24 unidades PFL3 de *Drosophila melanogaster*. La aplicación permite observar sus recorridos y exportar los resultados de cada ensayo.
 
-## PEC4 · Windows 1.1.0 en revisión
+## PEC4 · Gold Master 1.1.0 para Windows
 
-[Descargar Windows 1.1.0](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364/artifacts/17339705463) · [Repetir el estudio y el callejón](Docs/PEC4_GOLD.md) · [Pruebas en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364)
+**[Descargar el juego para Windows de 64 bits (ZIP, 31 MB)](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v1.1.0/Drosophila_Navigation_Lab_1.1.0_Windows.zip)**
 
-La descarga desde GitHub Actions puede requerir iniciar sesión. Es temporal y caduca el 2027-03-20 (UTC). Extrae el archivo de Actions y después `Windows.zip`. Abre `DrosophilaNavigationLab.exe` junto a sus carpetas. El juego funciona sin instalar Unity.
+Extrae el ZIP completo y abre `DrosophilaNavigationLab/DrosophilaNavigationLab.exe`. Conserva todas las carpetas y bibliotecas junto al ejecutable. No hace falta instalar Unity.
+
+[Versión 1.1.0 en GitHub Releases](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/tag/v1.1.0) · [Repetir el estudio y el callejón](Docs/PEC4_GOLD.md) · [Pruebas en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364)
 
 **Prueba del callejón.** Abre **Taller de obstáculos**, selecciona **Local** y pulsa **Probar callejón** en el inspector derecho. Puedes acelerar a 4×. En resultados pulsa **Repetir con rescate**. La salida, el rumbo y las trece piezas se mantienen. Al volver al editor recuperas tu propio diseño. En cualquier pista del taller B puedes cambiar el modo antes de pulsar **Probar con ambos**.
 
