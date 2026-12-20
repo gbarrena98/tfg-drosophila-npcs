@@ -1,0 +1,44 @@
+name: Publicar Gold Master 1.1.0
+on:
+  push:
+    branches: [pec4/gold-master]
+    paths: ['.github/workflows/publicar-pec4.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.event.before == '0914424c54e971bf404ed216267192f4687e94f3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: gbarrena98/tfg-drosophila-npcs
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ZIP: Drosophila_Navigation_Lab_1.1.0_Windows.zip
+      SHA: 4b511e8c808a4b8107eee4f40a58adf13206e7f306a74338aa27666ac3027d0b
+    steps:
+      - name: Verificar el ZIP de Windows y publicar la entrega
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/actions/runs/50561215364 --jq .conclusion)" = success
+          gh run download 50561215364 -R "$GH_REPO" -n PEC4-GM-Windows -D comprobado
+          mv comprobado/Windows.zip "$ZIP"
+          echo "$SHA  $ZIP" | sha256sum -c -
+          unzip -tq "$ZIP"
+          cat > notas.md <<'EOF'
+          ## Drosophila Navigation Lab · TFG de Videojuegos, UOC
+
+          Descarga **Drosophila_Navigation_Lab_1.1.0_Windows.zip** en la sección Assets. Extrae el archivo completo y abre **DrosophilaNavigationLab.exe** dentro de la carpeta del juego. Requiere Windows de 64 bits. No hace falta instalador ni Unity.
+
+          - **A · Espacio abierto** permite comparar el giro de los dos NPC.
+          - **Casos del estudio** permite repetir las 90 configuraciones de la memoria.
+          - **Taller de obstáculos** permite probar el callejón en modo local y repetirlo con rescate.
+
+          [Guía de pruebas](https://github.com/gbarrena98/tfg-drosophila-npcs/blob/v1.1.0/Docs/PEC4_GOLD.md) · [Verificación en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364)
+          EOF
+          printf '\nSHA-256 del ZIP\n\n    %s\n' "$SHA" >> notas.md
+          gh release create v1.1.0 -R "$GH_REPO" "$ZIP" --target babfeecf40ad821af592c492ccbfe4a22ecff5dc --title 'Drosophila Navigation Lab 1.1.0 · Gold Master PEC4' --notes-file notas.md --latest
+      - name: Comprobar la descarga sin iniciar sesión
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 4 -o verificado.zip 'https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v1.1.0/Drosophila_Navigation_Lab_1.1.0_Windows.zip'
+          echo "$SHA  verificado.zip" | sha256sum -c -
