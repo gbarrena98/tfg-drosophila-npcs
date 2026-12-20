@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="WorkshopAudit.cs" />
+    <Compile Include="../../Assets/Scripts/Runtime/Study.cs" />
     <Compile Include="../../Assets/Scripts/Core/*.cs" />
     <Compile Include="../../Assets/Editor/ValidationChecks.cs" />
   </ItemGroup>

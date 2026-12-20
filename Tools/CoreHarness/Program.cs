@@ -13,6 +13,11 @@ internal static class Program
             string command = args.Length == 0 ? "check" : args[0];
             string root = Directory.GetCurrentDirectory();
             for (int i = 1; i + 1 < args.Length; ++i) if (args[i] == "--root") root = Path.GetFullPath(args[++i]);
+            if (command == "workshop")
+            {
+                WorkshopAudit.Run(root);
+                return 0;
+            }
             if (command == "check")
             {
                 CheckReport report = ValidationChecks.Run(root);
@@ -56,7 +61,7 @@ internal static class Program
                 }
                 return 0;
             }
-            Console.Error.WriteLine("Commands: check | configurations | pilot [--root PROJECT_FOLDER]"); return 2;
+            Console.Error.WriteLine("Commands: check | workshop | configurations | pilot [--root PROJECT_FOLDER]"); return 2;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex.ToString()); return 1; }
     }

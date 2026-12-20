@@ -16,5 +16,8 @@ jobs:
         run: dotnet run --project Tools/CoreHarness -- check --root .
       - name: Check repository structure
         run: python3 Tools/validate_repository.py
+      - name: Repetir el callejón y las copias del escenario B por separado
+        if: github.ref == 'refs/heads/pec4/gold-master'
+        run: dotnet run --project Tools/CoreHarness -- workshop --root .
 # This workflow does not activate Unity, build a Player, or publish a release.
 

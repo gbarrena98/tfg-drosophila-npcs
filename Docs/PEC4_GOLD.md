@@ -1,6 +1,6 @@
-# Reproducir la evaluación en Windows 1.0.0
+# Reproducir la evaluación en Windows 1.1.0
 
-La [compilación comprobada](https://github.com/gbarrena98/tfg-drosophila-npcs/tree/42a0aa153b50fdb75f75d4f44707169e38412973) mantiene el núcleo de la evaluación y añade una vista para comparar las trayectorias. La matriz se verifica al empaquetar y al entrar en el modo de reproducción. El ZIP del juego contiene las condiciones de partida. El motor vuelve a simular los dos agentes cada vez que se inicia una carrera.
+La [compilación comprobada](https://github.com/gbarrena98/tfg-drosophila-npcs/tree/ef5fb65bddfb97d6b50d982da1ea5058fae885e3) conserva las trayectorias de la evaluación y añade una opción de recuperación limitada al taller de obstáculos. La matriz se verifica al empaquetar y al entrar en el modo de reproducción. El ZIP del juego contiene las condiciones de partida. El motor vuelve a simular los dos agentes cada vez que se inicia una carrera.
 
 ## Ejecutar y contrastar el resultado
 
@@ -10,9 +10,35 @@ La [compilación comprobada](https://github.com/gbarrena98/tfg-drosophila-npcs/t
 4. Prueba **FC-25** con 5°. Pulsa **Hasta la 1.ª llegada** y **Hasta su llegada**. Una confirmación posterior al final elegido se indica como tardía. El panel relee las muestras sin mover de nuevo a los NPC. No hay disparos ni acciones simuladas por esa regla.
 5. Al terminar, **Abrir carpeta CSV** permite examinar los datos de esa sesión. El archivo adicional `alignment.csv` presenta los tres márgenes para los dos NPC de C. Los tiempos vacíos indican que faltó una confirmación o una llegada. Las sesiones escritas por el jugador llevan el rol `pec4-replay` y `finalResearchEvaluation` es falso.
 
+## Repetir el callejón
+
+1. Abre **Taller de obstáculos** y pulsa **Local**. Con una pieza seleccionada, pulsa **Mover pieza** y después un espacio libre. En el inspector, selecciona **Probar callejón**. La pista de trece piezas B-TALLER-AF546EDD21 tiene rumbo inicial de 0°. Se prueba por separado sin modificar el diseño abierto.
+2. Deja terminar los 60 segundos simulados. La pieza 13 queda a 5 cm de la pared y el cuerpo tiene 50 cm de diámetro. Desde los resultados pulsa **Repetir con rescate**. Para cambiar el modo sobre tu propio diseño, usa también **Local** o **Con rescate** en el editor y pulsa **Probar con ambos**.
+3. Compara los resultados. El tiempo de llegada incluye la detección de la falta de avance. La cruz señala dónde se inició la primera búsqueda y el punto de paso indica la referencia que sigue el personaje. Los archivos `navigation.csv`, `events_*.csv` y `session.json` distinguen los intentos. El identificador del diseño se conserva al cambiar de modo.
+
+Cada NPC usa su propio detector. Si permanece a menos de 10 cm de una referencia durante 1,5 s, se activa una búsqueda A* de ocho direcciones sobre una cuadrícula de 25 cm en la arena de 20 m. La referencia del detector se reinicia al desplazarse 10 cm. El buscador comprueba los bordes y la trayectoria del disco a lo largo de cada conexión. Prueba una holgura de 15 cm y después otra de 1,5 cm si es necesario. El primer tramo permite salir de una posición en contacto.
+
+El giro se calcula con el controlador elegido. Tras la búsqueda se limita la referencia a 120° por lado y se puede frenar en el sitio si el error supera 10°. Si el NPC no puede salir tras tres planificaciones o si el buscador no encuentra un camino, el panel indica «Sin ruta». La discretización puede perder pasos estrechos. El aviso describe el resultado de la búsqueda y no demuestra que la meta sea inaccesible por cualquier método.
+
+Las comprobaciones sobre copias de B se ejecutan aparte. Para repetirlas desde el repositorio con .NET 10, usa
+
+```powershell
+dotnet run --project Tools/ReplayChecks -c Release -- Validation/PEC4/cases.csv
+```
+
+El programa contrasta las dos modalidades del callejón, una barrera de pared a pared, una pista libre y 30 pares de copias del estudio. Comprueba que no se atraviesan piezas ni paredes y que se mantienen las llegadas de partida. El control de costes de la memoria mide el giro aislado. No incluye la búsqueda.
+
+Para consultar el momento de cada intervención, ejecuta también
+
+```powershell
+dotnet run --project Tools/CoreHarness -- workshop --root .
+```
+
+La tabla `Validation/Executed/Workshop/workshop.csv` mantiene separados el caso del taller y las copias de las treinta configuraciones. Registra las dos modalidades por controlador y pista, las búsquedas, la posición del primer bloqueo y la distancia anterior y posterior a la primera búsqueda. En un intento agotado, `elapsed_s` es el tiempo simulado hasta el límite. Solo se considera llegada el estado `Success`.
+
 ## Control de la compilación
 
-[Pruebas y artefactos temporales de Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50210992460). La huella SHA-256 del ZIP interior del juego es `d47316e041be4c77968546195b55df17cf93c24a7d784617803a7143023f575d`. El ejecutable se construye con el Player de Unity 6000.3.0f1 de 64 bits y los ensamblados recompilados para Mono. La versión de la aplicación es 1.0.0 y la del núcleo permanece en 0.4.0-study.
+[Pruebas y artefactos temporales de Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364). La huella SHA-256 del ZIP interior del juego es `4b511e8c808a4b8107eee4f40a58adf13206e7f306a74338aa27666ac3027d0b`. El ejecutable se construye con el Player de Unity 6000.3.0f1 de 64 bits y los ensamblados recompilados para Mono. La versión de la aplicación es 1.1.0 y la del núcleo es 0.4.1-workshop. El estudio original empleó 0.4.0-study.
 
 El [flujo de Windows](../.github/workflows/pec4-gold.yml) compila, extrae el archivo en una carpeta temporal y compara la huella de las 180 trazas de la evaluación y las 30 del control del filtro con la ejecución original. Se concatenan los nombres relativos en orden lexicográfico con salto LF y las trazas CSV normalizadas a LF. El reloj del microensayo se excluye. Las pruebas de la interfaz contrastan configuración, estado y trazas de FA-27, FB-27, FC-13, FC-25 y FC-14. El conjunto de comprobaciones anterior cubre los circuitos, el piloto y la persistencia de ambos editores. Las pruebas con ratón se ejecutan en un escritorio de prueba aislado.
 
