@@ -26,7 +26,7 @@ def verify_archive(archive, unity):
         assert z.testzip() is None
         root='DrosophilaNavigationLab/'
         info=json.loads(z.read(root+'build_info.json'))
-        assert info['coreVersion']=='0.4.0-study' and info['appVersion']=='1.0.0'
+        assert info['coreVersion']=='0.4.1-workshop' and info['appVersion']=='1.1.0'
         for item in ('MaimonLab_MIT_LICENSE.txt','LICENCIA.md','LEEME.txt','THIRD_PARTY_NOTICES.md',
                      'DrosophilaNavigationLab.exe','UnityPlayer.dll'):
             assert z.getinfo(root+item).file_size>0

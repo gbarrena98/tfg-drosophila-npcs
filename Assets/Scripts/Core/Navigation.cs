@@ -96,8 +96,9 @@ namespace NpcLab.Core
 
     public sealed class TrialEngine
     {
-        public const string CoreVersion = "0.4.0-study";
+        public const string CoreVersion = "0.4.1-workshop";
         public readonly TrialDefinition Definition;
+        public WorkshopRecovery Recovery { get; }
         public readonly ControllerKind Kind;
         public readonly List<TrialSample> Samples = new List<TrialSample>();
         public readonly List<TrialEvent> Events = new List<TrialEvent>();
@@ -141,13 +142,14 @@ namespace NpcLab.Core
         double inBandSince = double.NaN;
 
         public TrialEngine(TrialDefinition definition, ControllerKind kind, bool measureTime = true,
-                           bool disableFilterAtSwitch = false)
+                           bool disableFilterAtSwitch = false, bool recoverStalls = false)
         {
             if (disableFilterAtSwitch && (kind != ControllerKind.Pfl3 || definition.scenario != 2 ||
                 definition.HasThirdGoal || definition.datasetRole != "pec4-filter-control"))
                 throw new ArgumentException("This option is only valid for the separate PEC4 filter control.");
             this.disableFilterAtSwitch = disableFilterAtSwitch;
             definition.Validate(); Definition = definition.Copy(); Kind = kind; this.measureTime = measureTime;
+            if (recoverStalls) Recovery = new WorkshopRecovery(Definition);
             Position = Definition.start; Heading = Definition.initialHeading; Goal = Definition.goal;
             ReferenceHeading = Heading; State = TrialState.Ready;
             // Warm a different instance so JIT/cache warm-up never advances the live state.
@@ -212,11 +214,13 @@ namespace NpcLab.Core
             bool waiting = HasNextGoal && AtGoal;
             double direct = Vec2.Distance(Position, Goal) < 1e-10 ? Heading : Angles.Heading(Goal - Position);
             ReferenceHeading = waiting ? Heading : navigator.Reference(Position, Heading, Goal, Definition);
+            if (Recovery != null) ReferenceHeading = Recovery.Reference(Position, Heading, ReferenceHeading, time, Events);
             double error = Angles.Wrap(ReferenceHeading - Heading);
             long begin = measureTime ? Stopwatch.GetTimestamp() : 0;
             double omega = controller.Step(Heading, ReferenceHeading, dt);
             double milliseconds = measureTime ? (Stopwatch.GetTimestamp() - begin) * 1000.0 / Stopwatch.Frequency : 0;
             double speed = waiting ? 0 : s.maxSpeed * (0.15 + 0.85 * Math.Max(0, Math.Cos(error * Angles.ToRadians)));
+            if (Recovery != null && Recovery.Braking) speed = 0;
             TrialSample sample = new TrialSample {
                 time = time, dt = dt, x = Position.x, z = Position.z, heading = Heading,
                 goalX = Goal.x, goalZ = Goal.z, reference = ReferenceHeading, error = error,

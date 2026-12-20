@@ -1,9 +1,26 @@
 DROSOPHILA NAVIGATION LAB
 TFG de Germán Barrena Alonso, UOC
-PEC4 · Gold Master 1.0.0 · Windows de 64 bits
+PEC4 · Gold Master 1.1.0 · Windows de 64 bits
 
 Extraer todos los archivos del ZIP y abrir DrosophilaNavigationLab.exe.
 Conservar UnityPlayer.dll y DrosophilaNavigationLab_Data junto al ejecutable.
+
+Novedad en el taller de obstáculos
+Elige Local o Con rescate antes de pulsar Probar con ambos. Para repetir
+el ejemplo de trece piezas, abre el taller, selecciona Mover pieza y pulsa
+en un espacio vacío si hay alguna seleccionada. Usa Probar callejón, a la
+derecha. La prueba conserva el diseño que estabas editando. En resultados
+puedes repetir con el otro modo sin mover ningún obstáculo.
+
+En modo local, los NPC esquivan las piezas sin planificar la ruta completa.
+Con rescate, cada NPC busca una ruta con A* si permanece durante 1,5 s en
+un radio de 10 cm. La cruz indica dónde se activó la primera búsqueda.
+El punto de paso se dibuja mientras el NPC sigue la ruta. Puede frenar
+para girar. La búsqueda tiene en cuenta las paredes y el tamaño del NPC.
+La cuadrícula tiene límites de resolución y puede quedar sin ruta.
+Los intentos quedan en navigation.csv y los eventos de cada personaje.
+Esta función solo está disponible en el taller B. Los circuitos guiados,
+el piloto y los casos de la memoria conservan la navegación local.
 
 Primera partida
 Elige A para aprender los controles o «Casos del estudio» para reproducir

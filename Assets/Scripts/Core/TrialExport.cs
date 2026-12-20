@@ -90,6 +90,7 @@ namespace NpcLab.Core
             File.WriteAllText(Path.Combine(folder, "session.json"), "{\"coreVersion\":" + JsonText.Quote(TrialEngine.CoreVersion) +
                 ",\"createdUtc\":" + JsonText.Quote(DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)) +
                 ",\"environment\":" + JsonText.Quote(environment) +
+                (role=="free-workshop" && trials[0].Definition.scenario==1 ? ",\"navigation\":" + JsonText.Quote(trials[0].Recovery==null ? "local" : "recovery") : "") +
                 ",\"controllerTimingEnabled\":" + (trials[0].TimingEnabled ? "true" : "false") +
                 ",\"model\":\"published_PFL3_24_unit_functional_model\",\"flywireWeightsUsed\":false,\"datasetRole\":" + JsonText.Quote(role) + ",\"finalResearchEvaluation\":" + (primary ? "true" : "false") + ",\"disablePfl3FilterAtSwitch\":" + (role == "pec4-filter-control" ? "true" : "false") + "}\n", new UTF8Encoding(false));
             using (StreamWriter summary = new StreamWriter(Path.Combine(folder, "summary.csv"), false, new UTF8Encoding(false)))
@@ -108,6 +109,23 @@ namespace NpcLab.Core
                     }
                     using (StreamWriter w = new StreamWriter(Path.Combine(folder, "events_" + e.Kind + ".csv"), false, new UTF8Encoding(false)))
                     { w.WriteLine("time_s,event"); foreach (TrialEvent ev in e.Events) w.WriteLine(N(ev.time) + "," + Csv(ev.kind)); }
+                }
+            }
+            if (role=="free-workshop" && trials[0].Definition.scenario==1)
+            {
+                using (var w=new StreamWriter(Path.Combine(folder,"navigation.csv"),false,new UTF8Encoding(false)))
+                {
+                    w.WriteLine("controller,mode,attempts,paths_found,first_attempt_s,first_x_m,first_z_m,search_failed,state,arrival_s");
+                    foreach(var e in trials)
+                    {
+                        var r=e.Recovery;
+                        bool detected=r!=null && r.FirstAttempt.HasValue;
+                        w.WriteLine(string.Join(",",new[]{e.Kind.ToString(),r==null?"local":"recovery",
+                            (r?.Attempts??0).ToString(CultureInfo.InvariantCulture),
+                            (r?.PlansFound??0).ToString(CultureInfo.InvariantCulture),Nullable(r?.FirstAttempt),
+                            detected?N(r.Origin.x):"",detected?N(r.Origin.z):"",r!=null && r.Failed?"true":"false",
+                            e.State.ToString(),Nullable(e.ArrivalSeconds)}));
+                    }
                 }
             }
             if (trials[0].Definition.HasThirdGoal)

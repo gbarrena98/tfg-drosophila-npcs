@@ -425,6 +425,53 @@ def check_manual_headings(w,used):
             assert math.isclose(float(csv_rows(folder/f'trace_{kind}.csv')[0]['heading_deg']),angle,abs_tol=1e-8)
 
 
+
+def check_recovery(w,used):
+    case="B-TALLER-AF546EDD21"
+    saved=TRIALS.parent/'arena-b.json'
+    before=saved.read_bytes()
+    wait_for(lambda:w.primary_visible(65,540),'Results before alley test')
+    w.click(160,789)
+    w.click(200,468)
+    w.click(198,592)
+    w.click(80,595)
+    w.save('22-callejon-taller')
+    w.click(1230,700)
+    w.click(152,637)
+    local,cfg,rows=wait_for(lambda:session_matches(used,0,'workshop',case),'No local example',95)
+    assert len(cfg['obstacles'])==13 and cfg['datasetRole']=='free-workshop'
+    assert all(r['state']=='Timeout' for r in rows.values()),rows
+    assert {r['mode'] for r in csv_rows(local/'navigation.csv')}=={'local'}
+    wait_for(lambda:w.primary_visible(65,540),'Local example results')
+    w.save('23-callejon-local')
+    w.click(1230,332)
+    time.sleep(4)
+    w.save('24-callejon-recorrido')
+    rescue,cfg2,rows2=wait_for(lambda:session_matches(used,0,'workshop',case),'No assisted example',95)
+    assert cfg==cfg2 and before==saved.read_bytes()
+    assert all(r['state']=='Success' for r in rows2.values()),rows2
+    wait_for(lambda:w.primary_visible(65,540),'Assisted results')
+    w.save('25-callejon-rescate')
+    table=csv_rows(rescue/'navigation.csv')
+    assert len(table)==2 and all(r['mode']=='recovery' and int(r['paths_found'])>0 for r in table)
+    for r in table:
+        k=r['controller']
+        i=round(float(r['first_attempt_s'])*50)
+        assert i>75
+        a=csv_rows(local/f'trace_{k}.csv')
+        b=csv_rows(rescue/f'trace_{k}.csv')
+        assert all((x['x_m'],x['z_m'],x['heading_deg'])==(y['x_m'],y['z_m'],y['heading_deg']) for x,y in zip(a[:i],b[:i]))
+        print('WINDOWS-ALLEY',k,'local',rows[k]['route_m'],rows[k]['collisions'],'assisted',rows2[k]['route_m'],rows2[k]['collisions'],json.dumps(r),flush=True)
+    w.click(155,675)
+    w.click(223,597)
+    w.click(155,660)
+    w.click(162,637)
+    folder,custom,active=wait_for(lambda:session_matches(used,0,'workshop','B-TALLER-*'),'No assisted personal design',95)
+    assert len(custom['obstacles'])==3 and saved.read_bytes()==before
+    assert {r['mode'] for r in csv_rows(folder/'navigation.csv')}=={'recovery'}
+    print('PASS: local and assisted alley, export, toggle, preserved original draft.',flush=True)
+
+
 def check_gui(archive):
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     used = set(TRIALS.iterdir()) if TRIALS.exists() else set()
@@ -524,6 +571,7 @@ def check_gui(archive):
             _,fixed,_=wait_for(lambda:session_matches(used,0,'guided','C-RELEVO'),'Fixed relay lost after editing.')
             assert fixed['goalChangeSeconds']==10 and fixed['secondChangeSeconds']==16 and fixed['goal']=={'x':0,'z':6.5}
             check_manual_headings(window,used)
+            check_recovery(window,used)
             print('PASS: three circuit entrances, both workshops, independent saves, timed relays, pilot and exports.', flush=True)
             report = {name: {key: {'state': row['state'], 'arrival_s': row['arrival_s']} for key, row in rows.items()}
                       for name, rows in [('lateral', first), ('hacia_meta', second), ('opuesto', opposite), ('casi_opuesto', near), ('obstaculos', obstacles), ('cambio_meta', changed_goal), ('libre', free), ('eslalon',slalom),('relevo',relay),('taller',workshop)]}

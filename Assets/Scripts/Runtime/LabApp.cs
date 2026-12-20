@@ -12,7 +12,7 @@ namespace NpcLab.Runtime
 
     public sealed class LabApp : MonoBehaviour
     {
-        public const string AppVersion = "1.0.0";
+        public const string AppVersion = "1.1.0";
         public const string HeadingRangeHint = "Indica un ángulo entre −180° y 180°.";
         public static readonly Rect GuideArena = new Rect(340, 112, 712, 612);
         public static readonly Rect WorkshopArena = new Rect(344, 139, 728, 652);
@@ -28,6 +28,8 @@ namespace NpcLab.Runtime
         public GuideVariant Variant { get; private set; }
         public ArenaWorkshop Workshop { get; private set; }
         ArenaWorkshop obstacleWorkshop, relayWorkshop;
+        public bool RecoveryEnabled { get; set; }
+        public bool WorkshopB => IsGuided && Variant==GuideVariant.Workshop && Selected.scenario==(int)ScenarioKind.Obstacles;
         public double PeakSeparation { get; private set; }
         public int? Prediction { get; set; }
         public double GuideHeading { get; private set; }
@@ -197,6 +199,14 @@ namespace NpcLab.Runtime
             World.SetStartingHeading(Workshop.Draft.start,Workshop.Draft.initialHeading);
         }
 
+        public void PlayAlley()
+        {
+            EnterGuide(ScenarioKind.Obstacles,GuideVariant.Workshop);
+            guideSelection=ArenaCourses.BlindAlley();
+            SetGuideHeading(guideSelection.initialHeading);
+            StartTrial();
+        }
+
         public void PlayWorkshop()
         {
             EnterGuide(Workshop.Kind, GuideVariant.Workshop);
@@ -260,7 +270,7 @@ namespace NpcLab.Runtime
                 var next = new List<TrialEngine>(kinds.Count);
                 foreach (ControllerKind kind in kinds)
                 {
-                    var engine = new TrialEngine(definition, kind, !IsReplay);
+                    var engine = new TrialEngine(definition, kind, !IsReplay, recoverStalls: WorkshopB && RecoveryEnabled);
                     engine.Start();
                     next.Add(engine);
                 }

@@ -27,10 +27,17 @@ namespace NpcLab.Runtime
             return label+" · cambio a los "+F(engine.NextChangeSeconds,"0.#")+" s";
         }
 
+        void DrawRecoverySwitch(float y)
+        {
+            if(Button("Local",45,y,101,42,!app.RecoveryEnabled)) app.RecoveryEnabled=false;
+            if(Button("Con rescate",154,y,149,42,app.RecoveryEnabled)) app.RecoveryEnabled=true;
+        }
+
         void DrawGuide()
         {
             Header((app.IsReplay ? "Casos del estudio" : app.Variant == GuideVariant.Workshop ? "Circuito libre" : Scenario == ScenarioKind.Open ? "Primer ensayo" : "Ensayo guiado") + "   /   "
-                + app.Selected.configurationId + " · " + LabApp.ScenarioNames[app.Selected.scenario].Substring(4));
+                + app.Selected.configurationId + " · " + LabApp.ScenarioNames[app.Selected.scenario].Substring(4)
+                + (app.WorkshopB ? (app.RecoveryEnabled ? " · Con rescate" : " · Local") : ""));
             LabScreen screen = app.ScreenState;
             bool preparing = screen == LabScreen.GuideSetup;
             Surface(new Rect(24, 102, 300, 776), panel, edge);
@@ -79,6 +86,7 @@ namespace NpcLab.Runtime
                 if (Button("Reto",45,272,123,40,advanced) && !advanced) { app.EnterGuide(Scenario); return; }
                 if (Button("Piloto",177,272,125,40,!advanced) && advanced) { app.EnterGuide(Scenario,GuideVariant.Pilot); return; }
             }
+            if(app.WorkshopB) DrawRecoverySwitch(272);
             double side=app.Variant==GuideVariant.Challenge && Scenario==ScenarioKind.Obstacles ? 90 : -90;
             HeadingChoice("De lado", Angles.Wrap(Bearing + side), 334);
             HeadingChoice("Hacia la meta", Bearing, 403);
@@ -182,8 +190,61 @@ namespace NpcLab.Runtime
             return (app.Prediction==winner ? "¡Has acertado! " : "Pronóstico fallado. ")+result;
         }
 
+        void DrawWorkshopNavigation(bool preparing)
+        {
+            bool done=app.ScreenState==LabScreen.Results;
+            Text(app.RecoveryEnabled?"Con rescate":"Navegación local",1090,124,304,45,heading);
+            Text(app.RecoveryEnabled ?
+                "Tras 1,5 s sin avanzar 10 cm, cada NPC busca una ruta libre. La cruz marca el primer bloqueo." :
+                "Cada NPC esquiva la pieza más cercana sin comprobar si hay salida. El borde limita el paso.",
+                1090,181,298,130);
+            if(done)
+            {
+                if(Button(app.RecoveryEnabled?"Repetir en modo local":"Repetir con rescate",1090,310,300,46))
+                {
+                    app.RecoveryEnabled=!app.RecoveryEnabled;
+                    app.World.OnlyController=null;
+                    app.StartTrial();
+                    return;
+                }
+            }
+            else Text(preparing?"Elige el modo en el panel izquierdo.":"Puedes alternar las dos trazadas.",1090,314,300,48,small);
+            Box(new Rect(1090,370,300,1),edge);
+            if(preparing)
+            {
+                Text("Separación mínima",1090,398,300,35,heading);
+                Text("El NPC tiene 0,50 m de diámetro. Un hueco más estrecho impide el paso.",1090,446,294,112);
+            }
+            else
+            {
+                Text(done && app.RecoveryEnabled ? "Primer bloqueo" : "Estado",1090,384,302,40,heading);
+                for(int i=0;i<2;i++)
+                {
+                    var e=app.Engines[i];
+                    var r=e.Recovery;
+                    string state=e.Finished ? State(e.State) : "Local";
+                    if(r!=null)
+                    {
+                        if(r.Failed) state="Sin ruta";
+                        else if(done) state=r.FirstAttempt.HasValue ? F(r.FirstAttempt.Value)+" s" : "Sin bloqueo";
+                        else if(!e.Finished && r.Following) state=r.Braking ? "Girando" : "En ruta";
+                    }
+                    Marker(new Vector2(1099,447+i*49),e.Kind);
+                    Text(i==0 ? "Proporcional" : "PFL3",1117,433+i*49,134,35,small);
+                    Text(state,1248,433+i*49,151,42,small);
+                }
+                Text("Separación máx.  "+F(app.PeakSeparation,"0.00")+" m",1090,537,304,36,readout);
+            }
+        }
+
         void DrawObservations(bool preparing)
         {
+            if(app.WorkshopB)
+            {
+                DrawWorkshopNavigation(preparing);
+                DrawLegend(preparing);
+                return;
+            }
             Text("Qué observar", 1090, 124, 302, 45, heading);
             string help;
             switch (Scenario)
@@ -268,6 +329,11 @@ namespace NpcLab.Runtime
                     Text(phase, 1090, 504, 302, 39, readout);
                 }
             }
+            DrawLegend(preparing);
+        }
+
+        void DrawLegend(bool preparing)
+        {
             Box(new Rect(1090, 580, 300, 1), edge);
             Text(preparing ? "Controladores" : "Mostrar en la arena", 1090, 597, 300, 32, small);
             if (!preparing) DrawFilter(1090, 631, 303);
@@ -311,6 +377,8 @@ namespace NpcLab.Runtime
                 if (Button(app.FirstArrival ? "Hasta la 1.ª llegada" : "Hasta su llegada",1160,747,239,33))
                     app.FirstArrival = !app.FirstArrival;
             }
+            else if (previous != null && app.WorkshopB && (previous[0].Recovery!=null)!=app.RecoveryEnabled)
+                Text(previous[0].Recovery==null?"Antes · Local":"Antes · Con rescate",1182,753,215,26,small);
             else if (previous != null) Text("Antes (" + Degrees(previous[0].Definition.initialHeading) + ")", 1182, 753, 210, 26, small);
             else if (app.Selected.HasThirdGoal) Text("Balizas tocadas",1182,753,210,26,small);
             Box(new Rect(360, 783, 1030, 1), edge);
@@ -383,7 +451,23 @@ namespace NpcLab.Runtime
                 Marker(start, ControllerKind.Pfl3);
             }
             else foreach (TrialEngine engine in app.Engines)
-                if (app.World.Shows(engine.Kind)) Marker(MapPoint(engine.Position),engine.Kind);
+                if (app.World.Shows(engine.Kind))
+                {
+                    var r=engine.Recovery;
+                    if(r!=null && r.FirstAttempt.HasValue)
+                    {
+                        Vector2 at=MapPoint(r.Origin);
+                        Color tint=engine.Kind==ControllerKind.Pfl3?LabWorld.Cyan:LabWorld.Amber;
+                        Stroke(at+new Vector2(-6,-6),at+new Vector2(6,6),tint,3);
+                        Stroke(at+new Vector2(-6,6),at+new Vector2(6,-6),tint,3);
+                        if(!engine.Finished && r.Following)
+                        {
+                            Vector2 v=MapPoint(r.Path[r.TargetIndex]);
+                            Rounded(new Rect(v.x-4,v.y-4,8,8),tint,4);
+                        }
+                    }
+                    Marker(MapPoint(engine.Position),engine.Kind);
+                }
         }
 
         void MapLabel(string label, Vector2 origin, float width)

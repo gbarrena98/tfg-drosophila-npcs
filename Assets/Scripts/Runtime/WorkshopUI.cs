@@ -149,8 +149,8 @@ namespace NpcLab.Runtime
                     app.World.SetStartingHeading(Workshop.Draft.start,headingValue);
                 }
             }
-            Text(relay ? "Los dos NPC deben tocar la baliza antes del relevo." :
-                "Las piezas tienen el mismo contorno para ambos NPC.",45,568,252,56,small);
+            if (relay) Text("Los dos NPC deben tocar la baliza antes del relevo.",45,568,252,56,small);
+            else DrawRecoverySwitch(574);
             if(Button("Probar con ambos",45,632,258,56,true))
             {
                 if(!validAngle) Workshop.Message=LabApp.HeadingRangeHint;
@@ -189,7 +189,7 @@ namespace NpcLab.Runtime
             Surface(new Rect(1085,106,331,681),panel,edge);
             if (relay) DrawGoalSettings(); else DrawPieceSettings();
             Surface(new Rect(344,806,1072,70),panel,edge);
-            string hint = relay ? "Arrastra una baliza o selecciona su número y pulsa en un punto de la pista." : WorkshopHint();
+            string hint = !relay && tool==WorkshopTool.Select && Workshop.Selected==null ? "Con rescate, cada NPC busca otra ruta si queda bloqueado durante 1,5 s." : relay ? "Arrastra una baliza o selecciona su número y pulsa en un punto de la pista." : WorkshopHint();
             Text(string.IsNullOrEmpty(Workshop.Message) ? hint : Workshop.Message,364,826,1027,42,body);
         }
 
@@ -275,6 +275,10 @@ namespace NpcLab.Runtime
                 Text("Selecciona una pieza para editar sus dimensiones.",1105,205,275,110);
                 Text("Escala",1105,367,260,30,small);
                 Text("1 casilla = 1 m",1105,405,282,44,readout);
+                Box(new Rect(1105,469,286,1),edge);
+                Text("Callejón sin salida",1105,489,286,43,heading);
+                Text("Prueba el mismo circuito en modo local y con rescate. Tu diseño se conserva.",1105,543,280,110);
+                if (Button("Probar callejón",1105,676,285,49)) app.PlayAlley();
                 return;
             }
             string name=o.shape==ObstacleShape.Disc ? "Disco" : o.shape==ObstacleShape.Rectangle ? "Bloque" : "Polígono";
