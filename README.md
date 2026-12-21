@@ -4,19 +4,19 @@ Juego de navegación de NPCs desarrollado para el TFG de Germán Barrena Alonso,
 
 El proyecto compara dos formas de orientar un agente hacia una meta: un controlador proporcional y una adaptación de un modelo de 24 unidades PFL3 de *Drosophila melanogaster*. La aplicación permite observar sus recorridos y exportar los resultados de cada ensayo.
 
-## PEC4 · Gold Master 1.1.0 para Windows
+## PEC4 · Gold Master 1.1.1 para Windows
 
-**[Descargar el juego para Windows de 64 bits (ZIP, 31 MB)](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v1.1.0/Drosophila_Navigation_Lab_1.1.0_Windows.zip)**
+**[Descargar el juego para Windows de 64 bits (ZIP, 31 MB)](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v1.1.1/Drosophila_Navigation_Lab_1.1.1_Windows.zip)**
 
 Extrae el ZIP completo y abre `DrosophilaNavigationLab/DrosophilaNavigationLab.exe`. Conserva todas las carpetas y bibliotecas junto al ejecutable. No hace falta instalar Unity.
 
-[Versión 1.1.0 en GitHub Releases](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/tag/v1.1.0) · [Repetir el estudio y el callejón](Docs/PEC4_GOLD.md) · [Pruebas en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50561215364)
+[Versión 1.1.1 en GitHub Releases](https://github.com/gbarrena98/tfg-drosophila-npcs/releases/tag/v1.1.1) · [Repetir el estudio y el callejón](Docs/PEC4_GOLD.md) · [Pruebas en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50698427632)
 
 **Prueba del callejón.** Abre **Taller de obstáculos**, selecciona **Local** y pulsa **Probar callejón** en el inspector derecho. Puedes acelerar a 4×. En resultados pulsa **Repetir con rescate**. La salida, el rumbo y las trece piezas se mantienen. Al volver al editor recuperas tu propio diseño. En cualquier pista del taller B puedes cambiar el modo antes de pulsar **Probar con ambos**.
 
 **Primera partida.** Entra en **A · Espacio abierto**, elige el rumbo y pulsa Intro. Puedes pronosticar el resultado antes de salir, pausar con la barra espaciadora y repetir con R desde los resultados. Prueba a cambiar un solo grado entre −135° y −134°.
 
-**Reproduce el estudio.** Abre **Casos del estudio** y selecciona **FC-13**. Al terminar, pulsa **5°** y compara la llegada con la confirmación del giro. En **FC-25**, cambia entre **Hasta la 1.ª llegada** y **Hasta su llegada**. El límite de tiempo cambia la lectura de la partida aunque las trayectorias sean las mismas.
+**Reproduce el estudio.** Abre **Casos del estudio** y selecciona **FC-13**. Cambia entre **5°, 15° y 30°**. La latencia inferior indica cuánto tarda cada NPC en iniciar su primer tramo válido. A la derecha verás en qué instante del reloj se confirman los 0,50 s de precisión. En **FC-25**, cambia entre **Hasta la 1.ª llegada** y **Hasta su llegada**. El límite de tiempo cambia la lectura de la partida aunque las trayectorias sean las mismas.
 
 El rescate está limitado al taller B. La compilación conserva las 210 trayectorias de referencia en la prueba automática de Windows. Las nuevas partidas del modo de estudio se guardan en el equipo con la etiqueta `pec4-replay`. La verificación del programa se realizó sin participantes externos.
 

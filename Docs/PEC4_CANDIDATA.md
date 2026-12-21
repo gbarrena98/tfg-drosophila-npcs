@@ -1,6 +1,6 @@
 # Versión anterior 1.0.0-rc.1
 
-La [guía de la versión 1.1.0](PEC4_GOLD.md) recoge las instrucciones y comprobaciones más recientes.
+La [guía de la versión 1.1.1](PEC4_GOLD.md) recoge las instrucciones y comprobaciones más recientes.
 
 La [compilación comprobada](https://github.com/gbarrena98/tfg-drosophila-npcs/tree/4f6a8f01042ae2c6d88f4db52d8df0e57d8d5497) mantiene el núcleo de la evaluación y añade una vista para comparar las trayectorias. La matriz se verifica al empaquetar y al entrar en el modo de reproducción. El ZIP del juego contiene las condiciones de partida. El motor vuelve a simular los dos agentes cada vez que se inicia una carrera.
 
