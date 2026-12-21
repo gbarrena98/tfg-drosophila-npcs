@@ -142,7 +142,7 @@ namespace NpcLab.Runtime
             Card("Diseña tu circuito","En B puedes dibujar y mover obstáculos. En C abre «Editar metas», selecciona una baliza y pulsa en el mapa para colocarla. Guarda y prueba tu diseño.",950,250,410,205,false);
             Text("Enter: iniciar · Espacio / Esc: pausa y continuación · R: repetir desde resultados",80,510,1270,50,heading);
             Text("La flecha del agente muestra su rumbo. La línea que sale del cuerpo indica la referencia de giro. Cada controlador conserva su color y etiqueta.",80,590,1270,70,body);
-            Text("En «Casos del estudio» abre FC-13 y cambia entre 5°, 15° y 30° al terminar. El panel derecho indica en qué instante se confirman 0,50 s seguidos de precisión. La última columna permite comparar ese instante con la primera llegada o con la de cada NPC.",80,680,1270,95,small);
+            Text("En FC-13, elige 5°, 15° o 30°. La latencia va del cambio de meta al inicio del primer tramo válido. A la derecha se confirma al completar 0,50 s seguidos. La última columna mide el margen hasta la primera llegada o la de cada NPC.",80,680,1270,95,small);
             if(Button("Volver al inicio",80,805,330,55,true))app.ChangeScreen(LabScreen.Title);
         }
         void DrawCredits()

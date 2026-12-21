@@ -12,7 +12,7 @@ namespace NpcLab.Runtime
 
     public sealed class LabApp : MonoBehaviour
     {
-        public const string AppVersion = "1.1.0";
+        public const string AppVersion = "1.1.1";
         public const string HeadingRangeHint = "Indica un ángulo entre −180° y 180°.";
         public static readonly Rect GuideArena = new Rect(340, 112, 712, 612);
         public static readonly Rect WorkshopArena = new Rect(344, 139, 728, 652);

@@ -1,6 +1,6 @@
 DROSOPHILA NAVIGATION LAB
 TFG de Germán Barrena Alonso, UOC
-PEC4 · Gold Master 1.1.0 · Windows de 64 bits
+PEC4 · Gold Master 1.1.1 · Windows de 64 bits
 
 Extraer todos los archivos del ZIP y abrir DrosophilaNavigationLab.exe.
 Conservar UnityPlayer.dll y DrosophilaNavigationLab_Data junto al ejecutable.
@@ -74,8 +74,10 @@ sesiones como pec4-replay, separadas de la evaluación original.
 En FC-13 se puede cambiar el margen de 15° a 5° o 30° durante la carrera o
 una vez terminada. El panel de la derecha indica el instante del reloj
 en que se confirman 0,50 s seguidos dentro del margen. Abajo aparece el
-tiempo desde el cambio hasta el inicio de esa ventana a 15°. Los márgenes
-alternativos no cambian el giro ni el resultado. El botón Hasta la 1.ª llegada
+tiempo desde el cambio hasta el inicio de esa ventana para el ángulo elegido.
+La tabla empieza en 15°. En FC-13, PFL3 registra 1,62 s a 5°, 1,12 s a 15°
+y 0,82 s a 30°. El resumen del estudio conserva la referencia de 15°.
+Los cambios de ángulo mantienen intacto el recorrido. El botón Hasta la 1.ª llegada
 alterna el tiempo disponible hasta que acaba el primer NPC o hasta que
 acaba cada uno. Si la confirmación fue posterior al primer cruce, se indica
 el retraso. «No cumple» significa que el NPC terminó sin mantener esa precisión

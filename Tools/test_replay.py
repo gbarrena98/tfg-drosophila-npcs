@@ -26,7 +26,7 @@ def verify_archive(archive, unity):
         assert z.testzip() is None
         root='DrosophilaNavigationLab/'
         info=json.loads(z.read(root+'build_info.json'))
-        assert info['coreVersion']=='0.4.1-workshop' and info['appVersion']=='1.1.0'
+        assert info['coreVersion']=='0.4.1-workshop' and info['appVersion']=='1.1.1'
         for item in ('MaimonLab_MIT_LICENSE.txt','LICENCIA.md','LEEME.txt','THIRD_PARTY_NOTICES.md',
                      'DrosophilaNavigationLab.exe','UnityPlayer.dll'):
             assert z.getinfo(root+item).file_size>0
@@ -73,6 +73,12 @@ def verify_case(used, case, unity):
                 assert abs(ts-10-float(rows[k]['reorientation_s']))<1e-8
     return table
 
+def latency_cells(w):
+    # Check the header and each number independently, excluding the margin button.
+    frame=w.capture()
+    return tuple(frame.crop((*w.local_point(946,y), *w.local_point(1145,y+27))).tobytes()
+                 for y in (752,793,833))
+
 def check(archive,unity):
     EVIDENCE.mkdir(parents=True,exist_ok=True)
     info=verify_archive(archive,unity)
@@ -114,15 +120,28 @@ def check(archive,unity):
                 table=verify_case(used,case,unity)
                 wait_for(lambda:w.primary_visible(60,550),'Results not visible')
                 if table:
+                    if case=='FC-13':
+                        assert w.primary_visible(1203,293), 'Initial selection must be 15 degrees'
+                        initial=latency_cells(w)
+                        w.save('FC-13-15')
                     w.click(1134,296)
                     wait_for(lambda:w.primary_visible(1100,293),'5 degree band failed')
                     w.save('PEC4-'+case)
+                    if case=='FC-13':
+                        five=latency_cells(w)
                     w.click(1270,760)
                     w.save('PEC4-'+case+'-propia')
                     w.click(1337,298)
                     wait_for(lambda:w.primary_visible(1307,293),'30 degree band failed')
+                    if case=='FC-13':
+                        thirty=latency_cells(w)
+                        w.save('FC-13-30')
+                        assert all(len(set(c))==3 for c in zip(initial,five,thirty)), 'Static latency cell'
                     w.click(1236,296)
                     wait_for(lambda:w.primary_visible(1203,293),'15 degree band failed')
+                    if case=='FC-13':
+                        assert latency_cells(w)==initial, 'Failed to restore the 15 degree column'
+                        print('PASS: FC-13 latency header and both rows change at 5/15/30 degrees and reset',flush=True)
                 else:
                     w.save('PEC4-'+case)
                 print('PASS: GUI, role, config, trajectories and measurements for '+case,flush=True)

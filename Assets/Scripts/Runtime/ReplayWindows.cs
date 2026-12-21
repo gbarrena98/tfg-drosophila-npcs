@@ -11,6 +11,15 @@ namespace NpcLab.Runtime
     internal static class ReplayWindows
     {
         internal static readonly int[] Bands = { 5, 15, 30 };
+        // The study uses a fixed 0.50 s window (25 steps of 20 ms).
+        const double DwellSeconds = 0.5;
+
+        internal static double? Latency(TrialEngine e, double? confirmed)
+        {
+            // Same accepted interval as on the right, relative to the actual change of goal.
+            return confirmed - DwellSeconds - e.ActivationSeconds(1);
+        }
+
         internal static double? Confirmed(TrialEngine e, int degrees)
         {
             int consecutive = 0;
@@ -43,7 +52,7 @@ namespace NpcLab.Runtime
                     {
                         double? hit = Confirmed(e,band);
                         w.WriteLine(string.Join(",", e.Definition.configurationId, e.Kind.ToString(), e.State.ToString(),
-                            band.ToString(), "0.5", N(hit-.5), N(hit), N(e.ArrivalSeconds), N(first),
+                            band.ToString(), "0.5", N(hit-DwellSeconds), N(hit), N(e.ArrivalSeconds), N(first),
                             N(e.ArrivalSeconds-hit), N(first-hit)));
                     }
             }

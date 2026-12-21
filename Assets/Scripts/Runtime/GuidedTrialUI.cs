@@ -369,9 +369,9 @@ namespace NpcLab.Runtime
             Text("Llegada", 587, 753, 180, 26, small);
             Text("Recorrido", 779, 753, 152, 26, small);
             string measure = Scenario == ScenarioKind.MovingGoal ? app.Selected.HasThirdGoal ? "Reorient. M2 / M3" : "Reorientación" : Scenario == ScenarioKind.Obstacles ? "Contactos" : "Dist. a meta";
-            if (app.IsReplay && Scenario == ScenarioKind.MovingGoal) measure = "Latencia a 15°";
-            Text(measure, 945, 753, 206, 26, small);
             bool replayGoal = app.IsReplay && Scenario == ScenarioKind.MovingGoal;
+            if (replayGoal) measure = "Latencia a " + app.ReplayBand + "°";
+            Text(measure, 945, 753, 206, 26, small);
             if (replayGoal)
             {
                 if (Button(app.FirstArrival ? "Hasta la 1.ª llegada" : "Hasta su llegada",1160,747,239,33))
@@ -393,7 +393,14 @@ namespace NpcLab.Runtime
                 Text(arrival, 587, y, 191, 34);
                 Text(F(e.RouteLength,"0.0")+" m",779,y,150,34,readout);
                 string value = F(Vec2.Distance(e.Position,e.Goal),"0.0") + " m";
-                if (Scenario == ScenarioKind.Obstacles) value = e.Collisions.ToString();
+                double? confirmed = null;
+                if (replayGoal)
+                {
+                    confirmed = ReplayWindows.Confirmed(e, app.ReplayBand);
+                    double? latency = ReplayWindows.Latency(e, confirmed);
+                    value = latency.HasValue ? F(latency.Value) + " s" : PendingAlignment(e);
+                }
+                else if (Scenario == ScenarioKind.Obstacles) value = e.Collisions.ToString();
                 else if (Scenario == ScenarioKind.MovingGoal)
                 {
                     value = e.ReorientationSeconds.HasValue ? F(e.ReorientationSeconds.Value) : "—";
@@ -405,7 +412,7 @@ namespace NpcLab.Runtime
                 {
                     double? end = e.ArrivalSeconds;
                     if (app.FirstArrival) end = ReplayWindows.FirstFinish(app.Engines);
-                    double? margin = end - ReplayWindows.Confirmed(e,app.ReplayBand);
+                    double? margin = end - confirmed;
                     string label = !margin.HasValue ? "—" : F(Math.Abs(margin.Value))+(margin.Value < -1e-9 ? " s tarde" : " s");
                     Text(label,1182,y,210,34,readout);
                 }

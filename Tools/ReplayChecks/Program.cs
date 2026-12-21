@@ -124,6 +124,10 @@ static class Program
                     if (valid) { check=(i+25)*.02; break; }
                 }
                 Require(check.HasValue==hit.HasValue && (!hit.HasValue || Math.Abs(hit.Value-check.Value)<1e-8),d.configurationId+" dwell");
+                var latency=ReplayWindows.Latency(e,hit);
+                Require(latency.HasValue==check.HasValue &&
+                    (!latency.HasValue || Math.Abs(latency.Value-(check.Value-10.5))<1e-8),
+                    d.configurationId+" latency "+e.Kind+" "+band);
                 if (band==15)
                     Require(e.ReorientationSeconds.HasValue && hit.HasValue &&
                         Math.Abs(hit.Value-10.5-e.ReorientationSeconds.Value)<1e-8,d.configurationId+" primary measure");

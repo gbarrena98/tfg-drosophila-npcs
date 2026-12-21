@@ -48,6 +48,13 @@ namespace NpcLab.Runtime
             Text(value,1234,y-1,165,48,readout);
         }
 
+        static string PendingAlignment(TrialEngine e)
+        {
+            if (e.State == TrialState.Aborted) return "Sin terminar";
+            if (e.Finished) return "No cumple";
+            return e.GoalSwitched ? "En curso" : "Espera";
+        }
+
         void DrawReplayPanel(bool preparing)
         {
             if (Scenario == ScenarioKind.MovingGoal)
@@ -64,7 +71,7 @@ namespace NpcLab.Runtime
                     double angle = Angles.Heading(app.Selected.secondGoal);
                     Text("Posición de la segunda baliza",1090,355,305,40,small);
                     Text(Degrees(angle)+"   /   "+F(app.Selected.secondGoal.Length,"0")+" m",1090,397,302,55,heading);
-                    Text("Prueba varios márgenes al terminar. Abajo, la latencia a 15° se mide desde el cambio hasta el inicio de la ventana.",1090,460,300,104);
+                    Text("La latencia se mide desde el cambio de meta hasta el inicio del primer medio segundo válido para el ángulo elegido.",1090,460,300,104);
                 }
                 else
                 {
@@ -73,9 +80,7 @@ namespace NpcLab.Runtime
                     {
                         TrialEngine e = app.Engines[i];
                         var hit = ReplayWindows.Confirmed(e,app.ReplayBand);
-                        string label = e.State==TrialState.Aborted ? "Sin terminar" : e.Finished ? "No cumple" :
-                            e.GoalSwitched ? "En curso" : "Espera";
-                        Readout(i,hit.HasValue ? F(hit.Value)+" s" : label);
+                        Readout(i,hit.HasValue ? F(hit.Value)+" s" : PendingAlignment(e));
                     }
                     Text("En la tabla, alterna el final de la carrera con el último botón. «—» indica que falta una llegada o una confirmación.",1090,483,298,92,small);
                 }
