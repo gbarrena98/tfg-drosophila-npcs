@@ -1,0 +1,44 @@
+name: Publicar Gold Master 1.1.1
+on:
+  push:
+    branches: [pec4/gold-master]
+    paths: ['.github/workflows/publicar-pec4.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.event.before == 'd23c897709735dbef9b39d7c3957424421c40b7b' && github.repository == 'gbarrena98/tfg-drosophila-npcs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: gbarrena98/tfg-drosophila-npcs
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ZIP: Drosophila_Navigation_Lab_1.1.1_Windows.zip
+      SHA: bf5c47521dcd95210fb0ce9af64a78cc6bccbf1ed46dda2c0efdf1a1fb48e006
+    steps:
+      - name: Verificar el ZIP de Windows y publicar la entrega
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/actions/runs/50698427632 --jq '.head_sha + " " + .conclusion')" = "884651bbc80f45dda7ecbab348fcb78cf859df90 success"
+          gh run download 50698427632 -R "$GH_REPO" -n PEC4-GM-Windows -D comprobado
+          mv comprobado/Windows.zip "$ZIP"
+          echo "$SHA  $ZIP" | sha256sum -c -
+          unzip -tq "$ZIP"
+          cat > notas.md <<'EOF'
+          ## Drosophila Navigation Lab · TFG de Videojuegos, UOC
+
+          Descarga **Drosophila_Navigation_Lab_1.1.1_Windows.zip**, extrae la carpeta completa y abre **DrosophilaNavigationLab.exe** en Windows de 64 bits.
+
+          Abre **Casos del estudio** y ejecuta **FC-13**. Al elegir 5°, 15° o 30°, la columna de latencia muestra cuánto tardó cada NPC en iniciar el primer tramo de medio segundo que cumple la precisión elegida. El panel derecho da la hora de confirmación en el reloj de carrera.
+
+          El estudio mantiene 15° como referencia. Las 180 trayectorias principales y las 30 de control coinciden con la evaluación original.
+
+          [Guía de pruebas](https://github.com/gbarrena98/tfg-drosophila-npcs/blob/v1.1.1/Docs/PEC4_GOLD.md) · [Verificación en Windows](https://github.com/gbarrena98/tfg-drosophila-npcs/actions/runs/50698427632)
+          EOF
+          printf '\nSHA-256 del ZIP\n\n    %s\n' "$SHA" >> notas.md
+          gh release create v1.1.1 -R "$GH_REPO" "$ZIP" --target d23c897709735dbef9b39d7c3957424421c40b7b --title 'Drosophila Navigation Lab 1.1.1 · Gold Master PEC4' --notes-file notas.md --latest
+      - name: Comprobar la descarga pública
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 4 -o verificado.zip 'https://github.com/gbarrena98/tfg-drosophila-npcs/releases/download/v1.1.1/Drosophila_Navigation_Lab_1.1.1_Windows.zip'
+          echo "$SHA  verificado.zip" | sha256sum -c -
